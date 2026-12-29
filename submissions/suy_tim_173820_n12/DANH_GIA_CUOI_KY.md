@@ -57,7 +57,7 @@ RTM đầy đủ 27 FR (user story, màn hình, endpoint, dòng mã, bảng, tes
 ## Câu 4. Chất lượng triển khai và khả năng tái lập (6 điểm)
 
 - **Cài, chạy, test:** [README §4](README.md#4-cài-đặt--cách-sử-dụng): một lệnh chạy `npm run demo`, một lệnh test `npm test`. Không cần `.env` khi chạy cục bộ; mật khẩu demo không ghi cứng (biến `SEED_PASSWORD`, thiếu thì seed tự sinh và in ra).
-- **CI:** [`ci.yml`](src/.github/workflows/ci.yml) cài từ đầu trên máy sạch và chạy test backend + lint/build frontend; xanh trên [PR #21](https://github.com/truonghoanglong364/CRE-HINT/pull/21).
+- **CI:** [`ci.yml`](src/.github/workflows/ci.yml) cài từ đầu trên máy sạch và chạy test backend, lint và build frontend, 8 kịch bản giao diện, Docker Compose; xanh trên [PR #21](https://github.com/truonghoanglong364/CRE-HINT/pull/21).
 - **Commit hash:** mã trong `src/` = CRE-HINT tại commit ghi trong README; bản PR chấm = commit ở đầu bài.
 - **Ba kịch bản tái hiện** (README §4): tiếp nhận + hàng đợi; khám + AI mô phỏng + Privacy Gate; dùng thuốc. Mỗi kịch bản có test tự động tương ứng và ca thủ công có ảnh. Video demo 5 phút 13 giây: [Google Drive](https://drive.google.com/file/d/116mHASgzGCK9C4WLY94iUZByHhyd2gyL/view?usp=sharing) (bản đầy đủ 11 phút: [link](https://drive.google.com/file/d/12l2FLTwja_LVEJzjqDhibc7sgyDbjvDN/view?usp=sharing)).
 - **Test report:** [TEST_REPORT.md](report/TEST_REPORT.md) — 35/35 pass, coverage, benchmark, 8/8 kịch bản giao diện.
@@ -118,7 +118,7 @@ Phân tích: [DATA_INTEGRITY_SECURITY.md](report/DATA_INTEGRITY_SECURITY.md).
   1. `POST /api/visits/{id}/check-in` — chuyển trạng thái nên dùng POST trên tài nguyên con; 400/401/403/404/409; chống tiếp nhận hai lần.
   2. `GET /api/visits/mine` — danh tính lấy từ token, không nhận id (chống IDOR); Privacy Gate.
   3. `PUT /api/visits/{id}/ai-review/{block}` — PUT idempotent theo `(ai_support_id, block)`; quy tắc validation theo quyết định.
-- **Test API:** 25 test tích hợp ([api.test.js](src/backend/test/api.test.js)).
+- **Test API:** 29 test tích hợp ([thư mục test](src/backend/test/)).
 - **Tự nhận:** giao diện chưa dùng phân trang (API danh sách bệnh nhân đã có `limit`, `offset`), chưa versioning trong URI, response trộn snake_case/camelCase. Lỗi đã thống nhất dạng `{ code, message }` ở v1.1.0.
 
 ## Câu 10. Phản biện tổng thể và kế hoạch sau Tuần 15 (10 điểm)

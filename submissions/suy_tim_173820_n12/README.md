@@ -87,7 +87,7 @@ Tài liệu trong `report/`:
 
 > **Bổ sung ngày 23/12/2026** theo yêu cầu của giảng viên: cập nhật báo cáo và slide, thêm hướng dẫn sử dụng và poster. Mã nguồn trong `src/` và phiếu trả lời 10 câu không đổi so với commit `6e0dd6c`. Các bản mềm trong repo dùng mã `TV1`–`TV3` thay họ tên, không có MSSV, email thành viên và mật khẩu demo; bản đầy đủ nằm trên MS Teams và Google Drive của lớp. `AI_USAGE.md` đã đính chính mục dữ liệu đưa vào AI và ghi xác nhận đổi khoá của bản demo.
 
-> **Cập nhật ngày 29/12/2026** theo tiêu chuẩn đánh giá mới của giảng viên: mã nguồn lên v1.1.0; thêm tệp sơ đồ draw.io, bảng truy vết đủ màn hình và trạng thái, ma trận phân quyền, bảng OWASP, checklist tự kiểm và mục lục minh chứng; chụp lại toàn bộ ảnh giao diện.
+> **Cập nhật ngày 29/12/2026** theo tiêu chuẩn đánh giá mới của giảng viên: mã nguồn lên v1.1.0; thêm tệp sơ đồ draw.io, bảng truy vết đủ màn hình và trạng thái, ma trận phân quyền, bảng OWASP, checklist tự kiểm và mục lục minh chứng; chụp lại toàn bộ ảnh giao diện; làm lại báo cáo, slide, hướng dẫn sử dụng và poster theo bản v1.1.0.
 
 ## 4. Cài đặt & cách sử dụng
 **Yêu cầu môi trường:** Node.js 20 trở lên, npm, git. Không cần `.env` khi chạy cục bộ (thiếu `TURSO_DATABASE_URL` thì dùng file SQLite `backend/cre_hint.db`). Biến môi trường: xem [`src/.env.example`](src/.env.example); production bắt buộc `JWT_SECRET`.
