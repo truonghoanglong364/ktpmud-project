@@ -17,6 +17,7 @@ Cách nhận biết mã do AI hỗ trợ trong git: commit có dòng `Co-Authore
 | H | Claude Code (Anthropic), Claude Opus 5.5 | TV2 | 21/12/2026 | Đọc tĩnh PR #90 của nhóm 27 (README, báo cáo, mã FastAPI), soạn bản nháp review chéo theo phân công ([`report/ReviewCheo_N27.md`](report/ReviewCheo_N27.md)) | TV2 |
 | I | Claude Code (Anthropic), Claude Opus 5.5 | TV2 | 22/12/2026 | Soạn bản đầu `PHAN_BIEN.md` (bảng mốc commit, so PR #57 với PR #109, kiểm tra 23 link review N27); sau đó đưa phần trả lời câu 2 của TV1 và câu 3 của TV3 vào, chỉ gắn link minh chứng, giữ nguyên lời; bản đầu chuyển thành phụ lục minh chứng | TV2 (phụ lục), TV1 (câu 2), TV3 (câu 3) |
 | J | Claude (Anthropic) trong Claude Projects, Claude Opus 5.6 | TV2 | 23/12/2026 | Cập nhật báo cáo và slide theo bản v1.0, soạn poster A4, bổ sung hướng dẫn sử dụng do nhóm viết, ghép hồ sơ đánh giá cuối kỳ, soạn bản nháp phần đính chính ở mục 3 | TV2 |
+| K | Claude Code (Anthropic) trong Claude Projects, Claude Opus 5.6 | TV2 | 29/12/2026 | Viết mã v1.1.0 (ngưỡng cảnh báo, sửa lỗi, test), vẽ 25 sơ đồ draw.io từ mã nguồn, chụp ảnh giao diện, cập nhật hồ sơ theo tiêu chuẩn mới | TV2 |
 | G | Gemini (Google) | TV3 | 11/2026 | Gợi ý bố cục, bảng màu cho đợt thiết kế lại giao diện ([PR #1](https://github.com/truonghoanglong364/CRE-HINT/pull/1)); TV3 tự viết mã và kiểm tra trên trình duyệt | TV3 |
 
 ## 2. Chi tiết
@@ -83,10 +84,44 @@ Cách nhận biết mã do AI hỗ trợ trong git: commit có dòng `Co-Authore
 - **Hạn chế/lỗi AI phát hiện:** bản đầu ngày 23/12 ghi BUG-06 (lịch làm việc) chỉ gặp khi chạy trên máy cá nhân. Log Render và lần gọi thử API trên bản demo cho thấy lỗi có cả trên bản triển khai; đã sửa trong báo cáo, slide và hướng dẫn sử dụng.
 - **Người chịu trách nhiệm:** TV2.
 
+### K. Bản 1.1.0 và hồ sơ theo tiêu chuẩn mới (29/12)
+
+- **Prompt:** "tính theo tiêu chí mới của thầy thì nhóm được mấy điểm", sau đó "làm cho mình những phần còn thiếu".
+- **Đầu ra dùng:** [PR #21](https://github.com/truonghoanglong364/CRE-HINT/pull/21) (commit [`aaeb30b`](https://github.com/truonghoanglong364/CRE-HINT/commit/aaeb30b), [`777e8e0`](https://github.com/truonghoanglong364/CRE-HINT/commit/777e8e0)); [tệp sơ đồ](report/so-do/README.md); bảng truy vết, ma trận phân quyền, bảng OWASP, ADR-007, checklist tự kiểm, mục lục minh chứng; ảnh giao diện v1.1.0.
+- **Kiểm chứng:** 31/31 test; 8/8 kịch bản trên trình duyệt; cài lại từ bản clone mới bằng `npm run demo`; `TC-API-22` so OpenAPI với mã; số trong tài liệu lấy từ lệnh chạy thật ([TEST_REPORT.md](report/TEST_REPORT.md)).
+- **Hạn chế/lỗi AI phát hiện:** xem mục 4.
+- **Người chịu trách nhiệm:** TV2 đọc diff và quyết định gộp PR #21.
+
 ## 3. Dữ liệu đã đưa vào AI
 
 - Mã nguồn CRE-HINT (công khai), đề đánh giá, nhận xét của giảng viên, báo cáo và slide của nhóm.
 - Báo cáo/slide gốc có họ tên và MSSV thành viên; mật khẩu tài khoản demo (dữ liệu giả) được nhắc trong hội thoại. **Không** có dữ liệu bệnh nhân thật nào được đưa vào AI.
 - **Đính chính ngày 23/12/2026:** bản trước của tệp này ghi rằng không có token Turso hay `JWT_SECRET` nào được đưa vào AI. Câu đó sai. Ngày 19/12/2026, một ảnh chụp trang cấu hình Render gửi cho Claude có hiện giá trị `JWT_SECRET` và token Turso của bản demo. Hai giá trị này không nằm trong repo hay tài liệu nộp.
-- **Xử lý:** TV2 đã đổi `JWT_SECRET` và thu hồi token Turso cũ, thay bằng token mới, lúc 12:01 ngày 23/12/2026. Kiểm tra log: gói Turso nhóm đang dùng không có audit log. Log ứng dụng trên Render từ 19:33 ngày 19/12 đến 12:01 ngày 23/12 ghi các lần khởi động, triển khai và một lỗi lúc 20:55 ngày 19/12. Đây là lỗi câu SQL ở API lịch làm việc (BUG-06 trong báo cáo, chưa sửa). Log không ghi từng lượt truy cập, nên nhóm chưa đủ dữ liệu để kết luận có hay không có truy cập bất thường từ 19/12 đến lúc đổi khoá.
+- **Xử lý:** TV2 đã đổi `JWT_SECRET` và thu hồi token Turso cũ, thay bằng token mới, lúc 12:01 ngày 23/12/2026. Kiểm tra log: gói Turso nhóm đang dùng không có audit log. Log ứng dụng trên Render từ 19:33 ngày 19/12 đến 12:01 ngày 23/12 ghi các lần khởi động, triển khai và một lỗi lúc 20:55 ngày 19/12. Đây là lỗi câu SQL ở API lịch làm việc (BUG-06 trong báo cáo, đã sửa ở v1.1.0). Log không ghi từng lượt truy cập, nên nhóm chưa đủ dữ liệu để kết luận có hay không có truy cập bất thường từ 19/12 đến lúc đổi khoá.
 - **Bài học:** xoá MSSV khỏi tài liệu và che giá trị biến môi trường trong ảnh chụp trước khi gửi cho công cụ AI; nếu lỡ gửi khoá thì đổi khoá ngay trong ngày.
+
+## 4. Đối chiếu với commit và chất lượng đầu ra của AI
+
+Đếm bằng `git log --grep='Co-Authored-By: Claude'` trên CRE-HINT đến [`777e8e0`](https://github.com/truonghoanglong364/CRE-HINT/commit/777e8e0) và trên nhánh nộp bài đến `c5ff424`:
+
+| Phạm vi | Commit | Có dòng AI | Ghi chú |
+|---|---|---|---|
+| CRE-HINT, tất cả | 33 | 21 (64%) | 2 commit ghi Opus 4.7, 17 ghi Opus 5.5, 2 ghi Opus 5.6 |
+| CRE-HINT, không tính commit gộp | 29 | 20 (69%) | 9 commit còn lại: bản demo đầu của TV1, giao diện của TV3, 7 commit của tài khoản ngoài nhóm |
+| Commit của TV2 từ 25/11 (mục A) | 9 | 9 | Đúng danh sách ở mục A |
+| PR #2 và PR #21 (mục D, K) | | Mọi commit nội dung | [PR #2](https://github.com/truonghoanglong364/CRE-HINT/pull/2), [PR #21](https://github.com/truonghoanglong364/CRE-HINT/pull/21) |
+| Nhánh nộp bài N12 | 19 | 19 | Tài liệu trong thư mục này do AI hỗ trợ soạn hoặc ghép |
+
+Phần AI không để lại dấu trong git: ChatGPT (TV1) và Gemini (TV3), do từng bạn tự khai ở mục 1.
+
+**Các lỗi của AI mà nhóm bắt được, kèm cách phát hiện:**
+
+| # | AI làm sai | Cách phát hiện | Xử lý |
+|---|---|---|---|
+| 1 | Mã Tuần 11–12 không phát hiện `/api/me` trả 500 và API sửa hồ sơ thiếu xác thực | Kiểm thử tay 19/12; chạy test trên mã cũ thì đúng 2 ca này hỏng | Sửa ở PR #2, TC-API-03 và TC-API-04 |
+| 2 | Tài liệu ghi FR-2.3 "đã xong" trong khi mã luôn trả kết quả kiểm tra cố định | Đọc lại mã khi lập bảng truy vết 29/12 | Hạ xuống "một phần"; mức Must từ 20/21 còn 19/21 |
+| 3 | Khi viết 3 ca test mới (TC-API-23…25), 2/3 ca hỏng ở lần chạy đầu vì AI đoán sai tên tham số | Chạy `npm test` (29/31 đạt) | Đọc lại mã server, sửa tham số, chạy lại 31/31 |
+| 4 | Bản 23/12 ghi BUG-06 chỉ xảy ra trên máy cá nhân | Log Render và gọi thử API trên bản demo | Đính chính báo cáo, sửa lỗi ở v1.1.0 |
+| 5 | Ghi BUG-03 "chưa sửa" nhưng ở v1.1.0 không tái hiện được | Viết test riêng (TC-API-24) và kịch bản TC-05 | Sửa trạng thái trong báo cáo kiểm thử |
+
+**Nhận xét:** AI làm nhanh phần mã lặp lại và tài liệu sinh từ mã, nhưng hay khẳng định trạng thái mà chưa kiểm chứng (lỗi 2, 4, 5). Vì vậy nhóm chỉ ghi "đạt" khi có test, ảnh hoặc log đi kèm.

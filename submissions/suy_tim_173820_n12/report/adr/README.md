@@ -8,5 +8,6 @@
 | [ADR-004](ADR-004-phien-ban-va-privacy-gate.md) | Lưu phiên bản bệnh án và Privacy Gate | Chấp nhận | T8, mở rộng 19/12 |
 | [ADR-005](ADR-005-sinh-hieu-do-nhan-vien-nhap.md) | Sinh hiệu do nhân viên y tế nhập khi tiếp nhận | Chấp nhận, **thay FR-5.3** | 25/11/2026 |
 | [ADR-006](ADR-006-don-thuoc-co-cau-truc.md) | Đơn thuốc có cấu trúc và nhật ký dùng thuốc | Chấp nhận, **mở rộng phạm vi** | 25/11/2026 |
+| [ADR-007](ADR-007-nguong-canh-bao-theo-benh-nhan.md) | Ngưỡng cảnh báo theo từng bệnh nhân, tính ở server | Chấp nhận, **từ khảo sát** | 29/12/2026 |
 
-Các ADR được viết lại thành tệp riêng ở Tuần 15 từ bảng 4.1 của báo cáo và lịch sử commit; ngày ghi là ngày quyết định được thực hiện trong mã.
+ADR-001 đến ADR-006 được viết lại thành tệp riêng ở Tuần 15 từ bảng 4.1 của báo cáo và lịch sử commit; ngày ghi là ngày quyết định được thực hiện trong mã.

@@ -77,18 +77,29 @@ Hai câu hỏi mở (chức năng cần bổ sung, tình huống chưa đáp ứ
 | Chủ đề | Điểm được ủng hộ | Vấn đề chính |
 |---|---|---|
 | Tiếp nhận, hàng đợi | 69% đồng ý vào hàng đợi sau khi bệnh nhân đến/được tiếp nhận, khớp thiết kế | 4/13 muốn thấy lượt khám từ lúc xác nhận lịch hẹn; hàng đợi chưa hiện chỉ số gần nhất và cảnh báo |
-| Cảnh báo | Cảnh báo bất thường là ưu tiên số 1 (11/13) | Ngưỡng hiện cố định trong mã; cân nặng dùng giá trị tuyệt đối thay vì mức thay đổi; chưa có thông báo đẩy |
+| Cảnh báo | Cảnh báo bất thường là ưu tiên số 1 (11/13) | Lúc khảo sát ngưỡng cố định trong mã, cân nặng dùng giá trị tuyệt đối (đã sửa ở v1.1, mục 5); chưa có thông báo đẩy |
 | Thuốc, tái khám | Nhắc thuốc, nhắc tái khám và nhật ký liều được đánh giá cần thiết (≈ 4/5) | Nhắc tự động qua điện thoại chưa có |
 
 Nhóm không sửa hay suy diễn thêm câu trả lời. Một ô ghi "Tùy chọn 11" (nhãn phương án chưa đặt tên trong form) bị loại khỏi thống kê câu đó.
 
 ## 5. Từ phản hồi đến hành động (backlog cải tiến có ưu tiên)
 
+**Đã đưa vào sản phẩm (v1.1.0, 29/12/2026):** ngưỡng cảnh báo theo từng bệnh nhân và biểu đồ xu hướng, [PR #21](https://github.com/truonghoanglong364/CRE-HINT/pull/21). Trước và sau:
+
+| | v1.0 (lúc khảo sát) | v1.1.0 |
+|---|---|---|
+| Ngưỡng | Viết cứng trong giao diện, chung cho mọi bệnh nhân | Mặc định + bác sĩ chỉnh cho từng bệnh nhân, lưu trong `alert_thresholds` |
+| Cân nặng | Báo khi vượt 68,8 kg, bất kể là ai | Báo theo mức tăng trong N ngày, hoặc so với cân nặng mục tiêu |
+| Xu hướng | Hình minh hoạ cố định, không phải dữ liệu thật | Biểu đồ cân nặng, huyết áp, nhịp tim, SpO₂ từ các lần đo thật |
+| Bằng chứng | | [Ảnh ngưỡng và xu hướng](screenshots/15-nguong-va-xu-huong.png), [ảnh trang cảnh báo](screenshots/16-canh-bao.png), [ADR-007](adr/ADR-007-nguong-canh-bao-theo-benh-nhan.md), `TC-API-13`, `TC-API-14`, TC-08 |
+
+Nhóm chưa hỏi lại 13 người trả lời về thay đổi này, nên chưa biết họ có thấy đủ dùng hay không.
+
 | Ưu tiên | Phát hiện từ khảo sát | Yêu cầu bị ảnh hưởng | Cải tiến | Trạng thái |
 |---|---|---|---|---|
-| 1 | 11/13 chọn cảnh báo bất thường; 9/13 muốn ngưỡng chỉnh theo bệnh nhân; tiêu chí cân nặng theo mức thay đổi | FR-5.2, FR-5.4 | Ngưỡng mặc định + bác sĩ chỉnh theo bệnh nhân, cảnh báo cân nặng theo mức thay đổi, tính ở server | [#17 (B-15)](https://github.com/truonghoanglong364/CRE-HINT/issues/17) |
-| 2 | 12/13 muốn thông báo đẩy; 8/13 muốn gửi ngay cảnh báo ưu tiên | FR-5.4 | Phân mức cảnh báo, Web Push tới điều dưỡng/bác sĩ phụ trách | [#18 (B-16)](https://github.com/truonghoanglong364/CRE-HINT/issues/18) |
-| 3 | 7/13 chọn biểu đồ lịch sử; 5/13 khó theo dõi xu hướng | FR-1.5, FR-5.1 | Biểu đồ xu hướng sinh hiệu theo ngày/tuần trên hồ sơ phía bác sĩ | [#19 (B-17)](https://github.com/truonghoanglong364/CRE-HINT/issues/19) |
+| 1 | 11/13 chọn cảnh báo bất thường; 9/13 muốn ngưỡng chỉnh theo bệnh nhân; tiêu chí cân nặng theo mức thay đổi | FR-1.6 | Ngưỡng mặc định + bác sĩ chỉnh theo bệnh nhân, cảnh báo cân nặng theo mức thay đổi, tính ở server | ✅ v1.1.0 · [#17 (B-15)](https://github.com/truonghoanglong364/CRE-HINT/issues/17) |
+| 2 | 12/13 muốn thông báo đẩy; 8/13 muốn gửi ngay cảnh báo ưu tiên | FR-5.4 | Phân mức cảnh báo, Web Push tới điều dưỡng/bác sĩ phụ trách | ⬜ Chưa làm · [#18 (B-16)](https://github.com/truonghoanglong364/CRE-HINT/issues/18) |
+| 3 | 7/13 chọn biểu đồ lịch sử; 5/13 khó theo dõi xu hướng | FR-1.5, FR-5.1 | Biểu đồ xu hướng sinh hiệu theo ngày/tuần trên hồ sơ phía bác sĩ | 🟡 Có biểu đồ theo từng lần đo; chưa gộp theo tuần/tháng · [#19 (B-17)](https://github.com/truonghoanglong364/CRE-HINT/issues/19) |
 
 Giữ nguyên: thời điểm chuyển lượt sang bác sĩ (sau tiếp nhận) và việc nhân viên y tế nhập sinh hiệu tại quầy ([ADR-005](adr/ADR-005-sinh-hieu-do-nhan-vien-nhap.md)). Việc 7/13 nêu "bệnh nhân quên đo/ghi" cho thấy cho bệnh nhân tự nhập tại nhà vẫn cần nhắc nhở mới có ích, nên để sau B-15/B-16.
 

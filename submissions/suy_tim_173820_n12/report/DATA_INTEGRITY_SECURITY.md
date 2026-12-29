@@ -4,7 +4,7 @@ Phân tích hai luồng ghi quan trọng nhất: **tiếp nhận + cấp số** 
 
 ## 1. Luồng tiếp nhận: `POST /api/visits/{id}/check-in`
 
-Mã: [server.js#L557](../src/backend/server.js#L557)
+Mã: [server.js#L642](../src/backend/server.js#L642)
 
 ```
 nhân viên y tế ─► check-in
@@ -21,15 +21,15 @@ nhân viên y tế ─► check-in
 
 | Khía cạnh | Cách xử lý | Bằng chứng |
 |---|---|---|
-| Validation | `parseVitals` ở server (không tin giao diện); CHECK `status` trong CSDL | TC-API-06, TC-07 |
-| Truy cập đồng thời | **Trước 19/12:** đọc `MAX(queue_number)+1` rồi mới `UPDATE` ở hai câu riêng → hai quầy có thể cùng đọc một giá trị và cấp trùng số; tiếp nhận hai lần cùng lúc có thể ghi hai bộ sinh hiệu. **Sau:** cấp số trong cùng câu `UPDATE` (SQLite khoá ghi cho cả câu lệnh), điều kiện `status = 'registered'` biến bước 2 thành thao tác "giành quyền" nguyên tử | TC-API-07; [S#L573](../src/backend/server.js#L573) |
-| Index | `idx_visits_date_queue (visit_date, queue_number)` phục vụ cả subquery `MAX` lẫn hàng đợi theo ngày | [D#L546](../src/backend/database.js#L546); benchmark ở dưới |
-| Phân quyền | Chỉ `receptionist`; bác sĩ chỉ thấy lượt đã chuyển cho mình (`GET /api/visits/queue`) | TC-01 |
+| Validation | `parseVitals` ở server (không tin giao diện); CHECK `status` trong CSDL | TC-API-06 |
+| Truy cập đồng thời | **Trước 19/12:** đọc `MAX(queue_number)+1` rồi mới `UPDATE` ở hai câu riêng → hai quầy có thể cùng đọc một giá trị và cấp trùng số; tiếp nhận hai lần cùng lúc có thể ghi hai bộ sinh hiệu. **Sau:** cấp số trong cùng câu `UPDATE` (SQLite khoá ghi cho cả câu lệnh), điều kiện `status = 'registered'` biến bước 2 thành thao tác "giành quyền" nguyên tử | TC-API-07; [S#L658](../src/backend/server.js#L658) |
+| Index | `idx_visits_date_queue (visit_date, queue_number)` phục vụ cả subquery `MAX` lẫn hàng đợi theo ngày | [D#L564](../src/backend/database.js#L564); benchmark ở dưới |
+| Phân quyền | Chỉ `receptionist`; bác sĩ chỉ thấy lượt đã chuyển cho mình (`GET /api/visits/queue`) | TC-01, TC-API-20 |
 | Rủi ro còn lại | Bước 5 và 6 chưa nằm trong một giao dịch: nếu INSERT sinh hiệu lỗi, lượt khám đã sang `waiting` mà không có sinh hiệu. Chưa có `UNIQUE(visit_date, queue_number)` vì CSDL production có thể đã có số trùng từ trước | Backlog B-05 |
 
 ## 2. Luồng công bố: `POST /api/visits/{id}/publish`
 
-Mã: [server.js#L516](../src/backend/server.js#L516), [medications.js#L70](../src/backend/medications.js#L70), giao dịch [database.js#L34](../src/backend/database.js#L34)
+Mã: [server.js#L601](../src/backend/server.js#L601), [medications.js#L70](../src/backend/medications.js#L70), giao dịch [database.js#L34](../src/backend/database.js#L34)
 
 Một lần công bố ghi vào 4 bảng: `visits` (trạng thái), `visit_versions` (bản chụp), `patient_medications` (dừng phác đồ cũ, thêm phác đồ mới), `medication_doses` (chuyển liều đã đánh dấu hôm nay sang thuốc mới nếu trùng). Trước 19/12 các lệnh chạy rời: lỗi giữa chừng có thể để lại kết quả đã công bố nhưng bệnh nhân **không còn thuốc nào đang dùng** (phác đồ cũ đã dừng, phác đồ mới chưa thêm).
 
@@ -42,24 +42,56 @@ Ghi liều thuốc idempotent: `UNIQUE(medication_id, dose_date, slot)` + `INSER
 | Đo | Kết quả | Nguồn |
 |---|---|---|
 | Query plan hàng đợi | `SEARCH visits USING INDEX idx_visits_date_queue (visit_date=?)`; bỏ index thành `SCAN visits` + `USE TEMP B-TREE FOR ORDER BY` | `npm run bench` |
-| Thời gian truy vấn hàng đợi | 20.000 lượt: 0,2 ms có index / 1,4 ms không index; 100.000 lượt: 0,17 ms / 6,9 ms | [TEST_REPORT.md §4](TEST_REPORT.md#4-benchmark-truy-vấn-hàng-đợi) |
-| HTTP cục bộ p95 | hàng đợi 4,5 ms, danh sách bệnh nhân 6,6 ms | `scripts/bench-api.js` |
+| Thời gian truy vấn hàng đợi | 20.000 lượt: 0,10 ms có index / 1,19 ms không index (v1.1, 29/12); 100.000 lượt: 0,17 ms / 6,9 ms (v1.0, 19/12) | [TEST_REPORT.md §4](TEST_REPORT.md#4-benchmark-truy-vấn-hàng-đợi) |
+| HTTP cục bộ p95 | hàng đợi 3,9 ms, danh sách bệnh nhân 6,1 ms (n = 200 mỗi API, 29/12) | `scripts/bench-api.js` |
 | Điểm nghẽn đã biết | `GET /api/patients` gọi `medicationReport` cho **từng** bệnh nhân (N+1 truy vấn); `visitDetails` đếm người phía trước cho từng lượt | Backlog B-08 |
 
-Index thêm ngày 19/12: `idx_visits_date_queue`, `idx_visits_patient`, `idx_vitals_user`, `idx_vitals_visit`, `idx_notifications_user`, `idx_visit_versions_visit`, `idx_patient_meds_patient` ([D#L546](../src/backend/database.js#L546)). Tạo bằng `CREATE INDEX IF NOT EXISTS` nên chạy an toàn trên CSDL production đang có dữ liệu.
+Index thêm ngày 19/12: `idx_visits_date_queue`, `idx_visits_patient`, `idx_vitals_user`, `idx_vitals_visit`, `idx_notifications_user`, `idx_visit_versions_visit`, `idx_patient_meds_patient` ([D#L564](../src/backend/database.js#L564)). Tạo bằng `CREATE INDEX IF NOT EXISTS` nên chạy an toàn trên CSDL production đang có dữ liệu.
 
 ## 4. Bảo mật và phân quyền
 
-| Lớp | Cơ chế | Trạng thái |
-|---|---|---|
-| Mật khẩu | bcrypt 10 vòng; không lưu bản rõ; không có mật khẩu cố định trong mã nguồn (seed dùng `SEED_PASSWORD`) | ✅ |
-| Phiên | JWT HS256, 12 giờ; server từ chối chạy production khi thiếu `JWT_SECRET`; Render sinh tự động | ✅ |
-| Phân quyền vai trò | `allowRoles(...)` trên mọi route trừ health, register, login | ✅ (BUG-04 đã sửa) |
-| Quyền sở hữu dữ liệu | Bệnh nhân: sinh hiệu, hồ sơ, lượt khám, thuốc, thông báo chỉ của mình (điều kiện `user_id/patient_id = req.user.id`) | ✅ TC-API-04, 05, 10 |
-| Privacy Gate | Kết quả nháp trả `null` cho bệnh nhân | ✅ TC-API-08 |
-| SQL injection | Mọi truy vấn tham số hoá `?`; chỗ ghép chuỗi duy nhất (`PUT /api/lab-orders/:id`) chỉ ghép tên cột cố định | ✅ |
-| Bí mật | `.env` trong `.gitignore`; Turso token và JWT secret là biến môi trường Render | ✅ |
-| Còn thiếu | Tự đăng ký vai trò bác sĩ; bác sĩ thao tác mọi lượt khám; CORS mở `*`; chưa rate limit; chưa có nhật ký truy cập hồ sơ | ⬜ Backlog B-01, B-02, B-06 |
+### 4.1. Ma trận vai trò × chức năng
+
+Quyền được kiểm ở server bằng `authenticateToken` ([server.js#L33](../src/backend/server.js#L33)) và `allowRoles` ([server.js#L44](../src/backend/server.js#L44)); ẩn nút trên giao diện chỉ để dễ dùng. ✓ = được phép, ✓* = chỉ dữ liệu của mình, – = trả 403.
+
+| Chức năng | API chính | Khách | Bệnh nhân | Nhân viên y tế | Bác sĩ |
+|---|---|:---:|:---:|:---:|:---:|
+| Kiểm tra hoạt động, đăng nhập, bệnh nhân tự đăng ký | `/api/health`, `/api/login`, `/api/register` | ✓ | ✓ | ✓ | ✓ |
+| Đăng ký tài khoản nội bộ | `POST /api/register` + mã mời | cần mã mời | cần mã mời | cần mã mời | cần mã mời |
+| Đặt lịch, xem lượt khám và kết quả đã công bố | `POST /api/visits`, `GET /api/visits/mine` | – | ✓* | – | – |
+| Lịch uống thuốc, ghi liều | `GET /api/medications/mine`, `POST /api/medications/:id/doses` | – | ✓* | – | – |
+| Xem lịch sử sinh hiệu | `GET /api/vitals` | – | ✓* | ✓ | ✓ |
+| Sửa hồ sơ hành chính | `PUT /api/patients/:userId/profile` | – | ✓* | ✓ | ✓ |
+| Thông báo | `GET /api/notifications` | – | ✓* | ✓* | ✓* |
+| Danh sách bác sĩ | `GET /api/doctors` | – | ✓ | ✓ | – |
+| Tạo lượt tại quầy, đo sinh hiệu, cấp số | `POST /api/visits/reception`, `…/check-in` | – | – | ✓ | – |
+| Hàng đợi, đổi mức ưu tiên | `GET /api/visits/queue`, `PUT …/priority` | – | – | ✓ | ✓ |
+| Gọi khám, bắt đầu, vắng mặt | `POST /api/visits/:id/call`, `/start`, `/absent` | – | – | – | ✓ |
+| Danh sách, hồ sơ, xuất bệnh án | `GET /api/patients`, `…/export` | – | – | – | ✓ |
+| Ngưỡng cảnh báo theo bệnh nhân | `/api/patients/:userId/alert-thresholds` | – | – | – | ✓ |
+| Dữ liệu viện mô phỏng, AI-CDSS, duyệt gợi ý | `…/mock-hospital-data`, `…/ai-support`, `…/ai-review` | – | – | – | ✓ |
+| Kết luận, phiên bản, công bố, ký xác nhận | `…/draft`, `…/restore-version`, `…/publish`, `…/sign` | – | – | – | ✓ |
+| Mẫu kết quả, xét nghiệm, ICD-10, tương tác thuốc | `/api/templates`, `…/lab-orders`, `/api/icd10` | – | – | – | ✓ |
+| Lịch làm việc, lịch hẹn, thống kê | `/api/doctor-schedules`, `/api/appointments`, `/api/stats/doctor` | – | – | – | ✓ |
+
+Khách (không token) nhận 401 ở mọi dòng ghi "–". Trong 58 API có 3 API công khai, 5 API chỉ cần đăng nhập và 50 API kiểm vai trò. `TC-API-20` gọi 22 API nội bộ với không token và với từng vai trò sai, tất cả trả 401 hoặc 403; `TC-API-04`, `TC-API-05`, `TC-API-10` kiểm quyền sở hữu dữ liệu.
+
+### 4.2. Đối chiếu OWASP Top 10:2025 (rút gọn)
+
+Tự rà mã nguồn v1.1.0 ngày 29/12/2026 theo [danh sách OWASP Top 10:2025](https://top10.owasp.org/2025/). Chưa quét bằng công cụ và chưa kiểm thử xâm nhập.
+
+| Nhóm rủi ro | Biện pháp đã có | Bằng chứng | Còn hở |
+|---|---|---|---|
+| A01 Broken Access Control | `allowRoles` trên 50 API; bệnh nhân lấy id từ token; Privacy Gate; mã mời cho vai trò nội bộ | TC-API-04, 05, 08, 10, 16, 20, 21 | Bác sĩ thao tác được mọi lượt khám, kể cả của bác sĩ khác ([B-02](https://github.com/truonghoanglong364/CRE-HINT/issues/4)) |
+| A02 Security Misconfiguration | Production dừng nếu thiếu `JWT_SECRET`; bí mật nằm ở biến môi trường | [server.js#L16](../src/backend/server.js#L16), `.env.example` | CORS mở cho mọi nguồn; chưa đặt header bảo mật như CSP ([B-06](https://github.com/truonghoanglong364/CRE-HINT/issues/8)) |
+| A03 Software Supply Chain Failures | Khoá phiên bản bằng `package-lock.json`; `npm ci` và `npm audit` trong CI | 0 lỗ hổng ngày 29/12, [ci.yml](../src/.github/workflows/ci.yml) | Render dùng `npm install` thay cho `npm ci`; chưa có SBOM |
+| A04 Cryptographic Failures | Mật khẩu băm bcrypt 10 vòng; HTTPS do Render cung cấp | [server.js#L120](../src/backend/server.js#L120) | Không mã hoá riêng dữ liệu sức khoẻ trong CSDL |
+| A05 Injection | SQL tham số hoá; React tự escape, không dùng `dangerouslySetInnerHTML` | `prepare(...).run(...)` trong mã | Chưa có bộ kiểm tra dữ liệu vào chung cho mọi API |
+| A06 Insecure Design | AI chỉ gợi ý, bác sĩ duyệt từng khối; công bố trong giao dịch; lưu phiên bản | [ADR-004](adr/ADR-004-phien-ban-va-privacy-gate.md), TC-API-09, 11 | Chưa có mô hình hoá mối đe doạ |
+| A07 Authentication Failures | Sai mật khẩu 10 lần trong 15 phút thì chặn; token hết hạn sau 12 giờ | TC-API-19 | Token ở `localStorage`, không thu hồi sớm được; chưa có MFA; bộ đếm nằm trong bộ nhớ |
+| A08 Software or Data Integrity Failures | Gộp qua PR có CI; `visit_versions` không bị sửa; băm SHA-256 khi ký | [PR #21](https://github.com/truonghoanglong364/CRE-HINT/pull/21), [server.js#L1015](../src/backend/server.js#L1015) | "Ký" là xác nhận bằng mật khẩu, không phải chữ ký số có chứng thư |
+| A09 Security Logging and Alerting Failures | `/api/health` đếm lỗi 5xx; lỗi server ghi ra log Render | TC-API-18 | Chưa có nhật ký ai xem hồ sơ nào, chưa có cảnh báo tự động ([B-06](https://github.com/truonghoanglong364/CRE-HINT/issues/8)) |
+| A10 Mishandling of Exceptional Conditions | Mọi lỗi trả `{ code, message }`, không lộ stack; giao dịch hoàn tác khi lỗi | TC-API-11, 17 | Một số route không tự bắt lỗi, dựa vào bộ xử lý chung |
 
 ## 5. Sao lưu và khôi phục
 

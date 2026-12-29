@@ -3,15 +3,16 @@
 | Phiên bản | Ngày | Nguồn | Ghi chú |
 |---|---|---|---|
 | v1 | 05/12/2026 | Báo cáo Hình 4.4, bảng 4.2 | Vẽ tay 9 bảng lõi, thiếu 9 bảng thêm sau Tuần 9 |
-| **v2** | 19/12/2026 | **Sinh tự động** từ CSDL do `initDatabase()` tạo ([`database.js`](../src/backend/database.js)) bằng `PRAGMA table_info` / `foreign_key_list` / `index_list` | Khớp mã triển khai: 18 bảng, 25 khoá ngoại, 7 index phụ. Ảnh: [`ERD_v2_20261219.png`](ERD_v2_20261219.png). Lược đồ SQL: [`schema.sql`](schema.sql) |
+| **v2** | 19/12/2026 | **Sinh tự động** từ CSDL do `initDatabase()` tạo ([`database.js`](../src/backend/database.js)) bằng `PRAGMA table_info` / `foreign_key_list` / `index_list` | Khớp mã v1.0: 18 bảng, 25 khoá ngoại, 7 index phụ |
+| **v3** | 29/12/2026 | Vẽ bằng draw.io từ danh sách bảng, cột, khoá đọc trong CSDL v1.1.0 (tab 20 và 21 của [tệp sơ đồ](so-do/README.md)) | Thêm bảng `alert_thresholds`: 19 bảng, 27 khoá ngoại. Ảnh: [`20-erd-loi.png`](so-do/20-erd-loi.png), [`21-erd-day-du.png`](so-do/21-erd-day-du.png). Lược đồ SQL sinh bằng `backend/scripts/dump-schema.js`: [`schema.sql`](schema.sql) |
 
-Ngoài 18 bảng trên, CSDL production trên Turso còn bảng `users_legacy` cùng 2 trigger đồng bộ: di sản của một migration cũ đổi tên bảng `users` (khoá ngoại cũ của SQLite trỏ theo tên). Bảng này chỉ được tạo khi phát hiện khoá ngoại trỏ tới `users_legacy` (`database.js`, khối `legacyFK`), CSDL mới không có. Đây là nợ kỹ thuật: cần một migration dựng lại các bảng con để bỏ hẳn.
+Ngoài 19 bảng trên, CSDL production trên Turso còn bảng `users_legacy` cùng 2 trigger đồng bộ: di sản của một migration cũ đổi tên bảng `users` (khoá ngoại cũ của SQLite trỏ theo tên). Bảng này chỉ được tạo khi phát hiện khoá ngoại trỏ tới `users_legacy` (`database.js`, khối `legacyFK`), CSDL mới không có. Đây là nợ kỹ thuật: cần một migration dựng lại các bảng con để bỏ hẳn.
 
 Dữ liệu mẫu: [`seed.js`](../src/backend/seed.js) (9 bệnh nhân giả, 1 bác sĩ, 1 nhân viên, hàng đợi hôm nay 8 lượt, 1 lượt khám đủ HIS + AI-CDSS + 3 phiên bản), danh mục ICD-10 (37 mã) và 20 cặp tương tác thuốc được nạp trong `initDatabase()`. Mã truy cập dữ liệu: [`server.js`](../src/backend/server.js) (SQL tham số hoá qua `db.prepare(...).get/all/run`), [`medications.js`](../src/backend/medications.js).
 
 ## Sơ đồ
 
-![ERD v2](ERD_v2_20261219.png)
+![ERD đầy đủ 19 bảng](so-do/21-erd-day-du.png)
 
 <details><summary>Mã Mermaid (sinh tự động)</summary>
 
@@ -227,6 +228,18 @@ erDiagram
     TEXT description_en
     TEXT category
   }
+  alert_thresholds {
+    INTEGER id PK
+    INTEGER patient_id FK, UK
+    INTEGER systolic_high
+    INTEGER heart_rate_high
+    INTEGER spo2_low
+    REAL weight_gain_kg
+    INTEGER weight_window_days
+    REAL baseline_weight
+    INTEGER updated_by FK
+    DATETIME updated_at
+  }
   drug_interactions {
     INTEGER id PK
     TEXT drug_a
@@ -260,6 +273,8 @@ erDiagram
   users ||--o{ schedule_overrides : "doctor_id"
   users |o--o{ lab_orders : "ordered_by"
   visits ||--o{ lab_orders : "visit_id"
+  users ||--o| alert_thresholds : "patient_id"
+  users |o--o{ alert_thresholds : "updated_by"
 ```
 </details>
 
@@ -268,6 +283,7 @@ erDiagram
 | Nhóm | Bảng | Vai trò |
 |---|---|---|
 | Danh tính | `users`, `patients` | Một tài khoản cho mọi vai trò; `patients` 1–0..1 với `users` (UNIQUE `user_id`) giữ hồ sơ hành chính và mã BNxxxx |
+| Ngưỡng cảnh báo | `alert_thresholds` | Mỗi bệnh nhân tối đa một hàng (UNIQUE `patient_id`); không có hàng thì dùng ngưỡng mặc định trong `alerts.js` ([ADR-007](adr/ADR-007-nguong-canh-bao-theo-benh-nhan.md)) |
 | Lượt khám | `visits`, `vitals`, `notifications` | `visits` là trục trung tâm: trạng thái, hàng đợi, kết luận hiện tại; `vitals` gắn với lượt khám và người đo |
 | Hỗ trợ chuyên môn | `hospital_data`, `ai_support`, `ai_block_reviews` | Dữ liệu HIS mô phỏng → gợi ý AI (giữ nguyên văn) → quyết định của bác sĩ theo từng khối |
 | Lịch sử kết luận | `visit_versions` | Bản chụp bất biến mỗi lần lưu nháp / khôi phục / công bố |
@@ -304,7 +320,7 @@ erDiagram
 ## Trade-off và hạn chế tự nhận
 
 - `vitals.user_id`, `visits.patient_id` trỏ vào `users` thay vì `patients`: đơn giản hoá truy vấn theo token (`req.user.id`), đổi lại CSDL không tự chặn việc gán lượt khám cho tài khoản không phải bệnh nhân (kiểm tra ở tầng API).
-- Ngày lưu dạng `TEXT` ISO (`YYYY-MM-DD`), giờ do SQLite sinh theo UTC; phía giao diện hiển thị giờ Việt Nam.
+- Ngày lưu dạng `TEXT` ISO (`YYYY-MM-DD`), giờ do SQLite sinh theo UTC; giao diện đổi sang giờ của máy người dùng (trước v1.1 hiển thị lệch 7 tiếng).
 - `slots` lưu chuỗi phân tách dấu phẩy (vi phạm 1NF nhẹ) vì chỉ có 4 giá trị cố định và luôn đọc cùng nhau.
 - Không có cột `deleted_at`; `ON DELETE CASCADE` từ `users` sẽ xoá toàn bộ dữ liệu y tế của bệnh nhân. Hệ thống chưa có chức năng xoá tài khoản nên chưa phát sinh, nhưng cần đổi sang xoá mềm trước khi dùng thật.
 - `visits` có 32 cột gom nhiều giai đoạn (tiếp nhận, kết luận, SOAP, chữ ký); có thể tách `visit_results` khi mở rộng.
@@ -585,6 +601,21 @@ Ràng buộc: CHECK(urgency IN ('routine', 'urgent', 'stat')) · CHECK(status IN
 | description_vi | TEXT |  | ✓ |  |  |
 | description_en | TEXT |  |  |  |  |
 | category | TEXT |  |  |  |  |
+
+### alert_thresholds
+
+| Cột | Kiểu | Khoá | NOT NULL | Mặc định | Tham chiếu |
+|---|---|---|---|---|---|
+| id | INTEGER | PK | ✓ |  |  |
+| patient_id | INTEGER | FK,UQ | ✓ |  | users(id) ON DELETE CASCADE |
+| systolic_high | INTEGER |  | ✓ |  |  |
+| heart_rate_high | INTEGER |  | ✓ |  |  |
+| spo2_low | INTEGER |  | ✓ |  |  |
+| weight_gain_kg | REAL |  | ✓ |  |  |
+| weight_window_days | INTEGER |  | ✓ |  |  |
+| baseline_weight | REAL |  |  |  |  |
+| updated_by | INTEGER | FK |  |  | users(id) ON DELETE SET NULL |
+| updated_at | DATETIME |  |  | CURRENT_TIMESTAMP |  |
 
 ### drug_interactions
 

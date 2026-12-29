@@ -1,27 +1,27 @@
-# Báo cáo kiểm thử — CRE-HINT
+# Báo cáo kiểm thử — CRE-HINT v1.1.0
 
-Hai lớp kiểm thử: (1) 7 ca thủ công TC-01…TC-07 chạy trên bản triển khai ngày 19/12/2026; (2) 15 test tự động chạy trên CI cho mỗi pull request từ ngày 19/12/2026.
+| Lớp kiểm thử | N | Kết quả | Môi trường, thời gian |
+|---|---|---|---|
+| Test tự động (`npm test`) | 31 ca: 25 API, 6 đơn vị | **31/31 đạt** | Node 22, SQLite tạm, 29/12/2026 |
+| Kịch bản giao diện (`scripts/ui-walkthrough.js`) | 8 kịch bản, 18 ảnh | **8/8 đạt** | Chromium, máy cục bộ, SQLite, 29/12/2026 |
+| Kiểm thử tay v1.0 | 7 ca | 7/7 đạt | Bản Render, 19/12/2026 |
 
-## 1. Môi trường
+Mã nguồn được kiểm: `src/` = CRE-HINT [`777e8e0`](https://github.com/truonghoanglong364/CRE-HINT/commit/777e8e0) (v1.1.0). **Chưa chạy lại trên Render và Turso** cho v1.1.0.
 
-| Mục | Giá trị |
-|---|---|
-| Mã nguồn | `src/` = CRE-HINT tại commit ghi trong [README](../README.md); thủ công chạy trên commit `5fb867e` (trước khi sửa lỗi) |
-| Runtime | Node.js 22 (CI `ubuntu-latest`), Node 20 trở lên vẫn chạy được |
-| CSDL khi test tự động | SQLite file tạm, tạo mới mỗi lần chạy, xoá khi xong; không cần mạng, không cần `.env` |
-| CI | [`.github/workflows/ci.yml`](../src/.github/workflows/ci.yml): job *Backend tests* (`npm ci && npm test`), job *Frontend lint + build* |
-| Kết quả CI | Xanh trên [CRE-HINT PR #2](https://github.com/truonghoanglong364/CRE-HINT/pull/2) (tab Checks) |
-
-Tái lập:
+## 1. Tái lập
 
 ```bash
-cd src/backend && npm ci && npm test              # 15 test
-npm run test:coverage                              # độ phủ
-npm run bench                                      # benchmark truy vấn hàng đợi
-cd ../frontend && npm ci && npm run lint && npm run build
+cd src
+npm test                    # 31 ca, không cần mạng, không cần .env
+npm run test:coverage       # kèm độ phủ
+npm run bench --prefix backend
+SEED_PASSWORD=... node backend/scripts/bench-api.js 200
+SEED_PASSWORD=... node scripts/ui-walkthrough.js <thư mục ảnh>   # cần gói playwright
 ```
 
-## 2. Test tự động (19/12/2026, nhánh `main` sau khi gộp PR #2)
+CI ([`ci.yml`](../src/.github/workflows/ci.yml)) chạy test kèm độ phủ, lint, build và `npm audit` cho mỗi pull request và mỗi lần đẩy lên `main`. Kết quả: [tab Checks của PR #21](https://github.com/truonghoanglong364/CRE-HINT/pull/21/checks).
+
+## 2. Test tự động
 
 | ID | Nội dung | Yêu cầu | Kết quả |
 |---|---|---|---|
@@ -37,103 +37,155 @@ cd ../frontend && npm ci && npm run lint && npm run build
 | TC-API-10 | Ghi liều: thuốc người khác 404, bỏ liều thiếu lý do 400, đã uống 200 | FR-5.5 (đề xuất) | Pass |
 | TC-API-11 | Giao dịch: lỗi sau khi ghi → rollback, số phiên bản không đổi | FR-4.5 | Pass |
 | TC-API-12 | Lượt đã tiếp nhận cho ngày khác: hàng đợi bác sĩ hôm nay báo số lượt chờ ở ngày đó; xem đúng ngày thì thấy lượt | FR-1.3, FR-1.4 | Pass |
+| TC-API-13 | Cảnh báo cân nặng theo mức tăng, không theo một mốc chung | FR-1.6 | Pass |
+| TC-API-14 | Bác sĩ chỉnh ngưỡng, đặt lại mặc định; vai trò khác bị chặn | FR-1.6 | Pass |
+| TC-API-15 | Lịch làm việc bác sĩ tải được (hồi quy BUG-06) | — | Pass |
+| TC-API-16 | Soạn lại sau công bố, bệnh nhân vẫn thấy bản đã công bố (hồi quy BUG-05) | FR-4.5, 5.2 | Pass |
+| TC-API-17 | Mọi lỗi có dạng `{ code, message }` | — | Pass |
+| TC-API-18 | Health check báo phiên bản, CSDL, số liệu yêu cầu | — | Pass |
+| TC-API-19 | Sai mật khẩu 10 lần thì bị chặn, tài khoản khác không ảnh hưởng | FR-6.1 | Pass |
+| TC-API-20 | 22 API nội bộ từ chối yêu cầu không token và sai vai trò | FR-6.2 | Pass |
+| TC-API-21 | Tự đăng ký vai trò nội bộ bị chặn khi thiếu hoặc sai mã mời | FR-6.1 | Pass |
+| TC-API-22 | `openapi.yaml` và `server.js` có cùng tập endpoint | — | Pass |
+| TC-API-23 | Gọi, bắt đầu, vắng mặt; thông báo đến đúng người | FR-1.2, 1.4, 5.1, 5.4 | Pass |
+| TC-API-24 | Khôi phục phiên bản đúng nội dung, đơn thuốc, ngày tái khám | FR-4.2, 4.3 | Pass |
+| TC-API-25 | Tạo, sửa, dùng, xoá mẫu kết quả; xuất bệnh án | FR-1.5, 4.4, 6.3 | Pass |
 | TC-UNIT-01 | `normalizeItems` chuẩn hoá dòng thuốc, lọc buổi lạ | FR-4.1 | Pass |
 | TC-UNIT-02 | `normalizeItems` từ chối thiếu tên, thiếu buổi, số ngày ngoài 1–365 | FR-4.1 | Pass |
 | TC-UNIT-03 | `addDays` qua tháng, qua năm | — | Pass |
+| TC-UNIT-04 | `evaluateVitals` đúng tại biên của từng ngưỡng | FR-1.6 | Pass |
+| TC-UNIT-05 | Cân nặng so với lần đo trước hoặc cân nặng mục tiêu | FR-1.6 | Pass |
+| TC-UNIT-06 | `normalizeThresholds`: bỏ trống dùng mặc định, ngoài khoảng bị từ chối | FR-1.6 | Pass |
 
-Đầu ra thực tế:
-
-```
-✔ TC-API-01 health check trả 200 (774.801964ms)
-✔ TC-API-02 đăng nhập bằng mã bệnh nhân; sai mật khẩu trả 401 (89.569012ms)
-✔ TC-API-03 /api/me trả thông tin người dùng (hồi quy lỗi 500 cũ) (4.674916ms)
-✔ TC-API-04 sửa hồ sơ bệnh nhân cần đăng nhập và đúng chủ hồ sơ (9.139502ms)
-✔ TC-API-05 phân quyền: bệnh nhân không xem được danh sách bệnh nhân hay chỉ số người khác (5.870322ms)
-✔ TC-API-06 tiếp nhận: kiểm tra sinh hiệu, cấp số, chặn tiếp nhận hai lần (12.473301ms)
-✔ TC-API-07 hai quầy tiếp nhận cùng lúc không cấp trùng số thứ tự (15.144849ms)
-✔ TC-API-08 Privacy Gate: bệnh nhân không thấy bản nháp, chỉ thấy sau khi công bố (17.788934ms)
-✔ TC-API-09 AI-CDSS: bác sĩ từ chối gợi ý phải ghi lý do (13.451813ms)
-✔ TC-API-10 bệnh nhân ghi nhận liều thuốc của mình; không ghi được thuốc người khác (9.858762ms)
-✔ TC-API-11 giao dịch công bố: lỗi giữa chừng thì không ghi gì (rollback) (1.304602ms)
-✔ TC-API-12 lượt khám ngày khác đã tiếp nhận: hàng đợi bác sĩ báo ngày còn bệnh nhân chờ (13.770041ms)
-✔ TC-UNIT-01 normalizeItems nhận dòng thuốc hợp lệ và lọc buổi uống lạ (1.394569ms)
-✔ TC-UNIT-02 normalizeItems từ chối thiếu tên thuốc, thiếu buổi uống, số ngày ngoài 1-365 (0.220321ms)
-✔ TC-UNIT-03 addDays cộng ngày theo UTC, qua tháng (0.315648ms)
-ℹ tests 15
-ℹ suites 0
-ℹ pass 15
-ℹ fail 0
-ℹ cancelled 0
-ℹ skipped 0
-ℹ todo 0
-ℹ duration_ms 1169.823318
-```
-
-**Kiểm chứng test bắt được lỗi:** chạy cùng bộ test trên `server.js` cũ (commit `5fb867e`, chỉ thêm phần export để test được): TC-API-03 và TC-API-04 **thất bại**, đúng hai lỗi BUG-01 và BUG-04. Các ca còn lại qua.
-
-**Ghi chú TC-API-07:** trên mã cũ ca này cũng qua, vì SQLite cục bộ chạy các câu lệnh của một tiến trình lần lượt nên không tái hiện được tranh chấp. Bản sửa (cấp số trong một câu `UPDATE ... WHERE status = 'registered'`) loại bỏ khoảng hở giữa đọc `MAX` và ghi; rủi ro trên Turso qua mạng được lập luận, chưa đo được.
-
-## 3. Độ phủ (`npm run test:coverage`)
-
-| Tệp | Dòng | Nhánh | Hàm |
-|---|---|---|---|
-| `database.js` | 91,0% | 69,6% | 100% |
-| `medications.js` | 95,8% | 71,3% | 85,0% |
-| `server.js` | 59,5% | 59,7% | 48,8% |
-
-Phần `server.js` chưa phủ: thống kê bác sĩ, lịch làm việc, ICD-10, SOAP, chỉ định xét nghiệm, tương tác thuốc, ký số, mẫu kết quả, xuất bệnh án, các nhánh `catch` 500. Đây là các chức năng phụ ngoài luồng chính; chúng mới chỉ được thử thủ công.
-
-## 4. Benchmark truy vấn hàng đợi
-
-`npm run bench` tạo N lượt khám giả lập trên CSDL tạm rồi đo truy vấn hàng đợi một ngày (50 lần, lấy trung bình), có index `idx_visits_date_queue` và khi ép bỏ index (`NOT INDEXED`):
+<details><summary>Đầu ra thật của lần chạy 29/12/2026</summary>
 
 ```
-Đã tạo 20000 lượt khám giả lập.
-Có index idx_visits_date_queue: 0.23 ms/truy vấn | plan: SEARCH visits USING INDEX idx_visits_date_queue (visit_date=?)
-Ép không dùng index (NOT INDEXED): 1.43 ms/truy vấn | plan: SCAN visits ; USE TEMP B-TREE FOR ORDER BY
-Đã tạo 100000 lượt khám giả lập.
-Có index idx_visits_date_queue: 0.17 ms/truy vấn | plan: SEARCH visits USING INDEX idx_visits_date_queue (visit_date=?)
-Ép không dùng index (NOT INDEXED): 6.86 ms/truy vấn | plan: SCAN visits ; USE TEMP B-TREE FOR ORDER BY
+ok 1 - TC-UNIT-04 evaluateVitals: đúng tại biên của từng ngưỡng mặc định
+ok 2 - TC-UNIT-05 evaluateVitals: cân nặng so với lần đo trước hoặc cân nặng mục tiêu
+ok 3 - TC-UNIT-06 normalizeThresholds: bỏ trống dùng mặc định, ngoài khoảng bị từ chối
+ok 4 - TC-API-01 health check trả 200
+ok 5 - TC-API-02 đăng nhập bằng mã bệnh nhân; sai mật khẩu trả 401
+ok 6 - TC-API-03 /api/me trả thông tin người dùng (hồi quy lỗi 500 cũ)
+ok 7 - TC-API-04 sửa hồ sơ bệnh nhân cần đăng nhập và đúng chủ hồ sơ
+ok 8 - TC-API-05 phân quyền: bệnh nhân không xem được danh sách bệnh nhân hay chỉ số người khác
+ok 9 - TC-API-06 tiếp nhận: kiểm tra sinh hiệu, cấp số, chặn tiếp nhận hai lần
+ok 10 - TC-API-07 hai quầy tiếp nhận cùng lúc không cấp trùng số thứ tự
+ok 11 - TC-API-08 Privacy Gate: bệnh nhân không thấy bản nháp, chỉ thấy sau khi công bố
+ok 12 - TC-API-09 AI-CDSS: bác sĩ từ chối gợi ý phải ghi lý do
+ok 13 - TC-API-10 bệnh nhân ghi nhận liều thuốc của mình; không ghi được thuốc người khác
+ok 14 - TC-API-11 giao dịch công bố: lỗi giữa chừng thì không ghi gì (rollback)
+ok 15 - TC-API-12 lượt khám ngày khác đã tiếp nhận: hàng đợi bác sĩ báo ngày còn bệnh nhân chờ
+ok 16 - TC-API-13 cảnh báo cân nặng theo mức tăng, không theo một mốc chung
+ok 17 - TC-API-14 bác sĩ chỉnh ngưỡng theo bệnh nhân; đặt lại về mặc định; vai trò khác bị chặn
+ok 18 - TC-API-15 lịch làm việc bác sĩ tải được (hồi quy BUG-06)
+ok 19 - TC-API-16 sửa nháp sau công bố: bệnh nhân vẫn thấy bản đã công bố (hồi quy BUG-05)
+ok 20 - TC-API-17 mọi lỗi có dạng { code, message }
+ok 21 - TC-API-18 health check báo phiên bản, CSDL và số liệu yêu cầu
+ok 22 - TC-API-19 đăng nhập sai 10 lần thì bị chặn tạm thời, tài khoản khác không bị ảnh hưởng
+ok 23 - TC-API-20 phân quyền: mỗi API nội bộ từ chối yêu cầu không token và sai vai trò
+ok 24 - TC-API-21 tự đăng ký vai trò bác sĩ/nhân viên y tế bị chặn khi thiếu hoặc sai mã mời
+ok 25 - TC-API-23 vòng đời lượt khám và thông báo: gọi, bắt đầu, vắng mặt
+ok 26 - TC-API-24 khôi phục phiên bản: đúng nội dung, đơn thuốc, ngày tái khám; tạo phiên bản mới
+ok 27 - TC-API-25 mẫu kết quả: tạo, sửa, đếm lượt dùng, xoá; xuất bệnh án
+ok 28 - TC-API-22 docs/openapi.yaml và server.js có cùng tập endpoint
+ok 29 - TC-UNIT-01 normalizeItems nhận dòng thuốc hợp lệ và lọc buổi uống lạ
+ok 30 - TC-UNIT-02 normalizeItems từ chối thiếu tên thuốc, thiếu buổi uống, số ngày ngoài 1-365
+ok 31 - TC-UNIT-03 addDays cộng ngày theo UTC, qua tháng
+1..31
+# tests 31
+# pass 31
+# fail 0
 ```
+</details>
 
-Độ trễ HTTP của 4 API đọc chính trên server cục bộ, dữ liệu seed, 200 lượt tuần tự mỗi API (`scripts/bench-api.js`):
+**Kiểm chứng test bắt được lỗi (19/12):** chạy bộ test trên `server.js` cũ (`5fb867e`) thì TC-API-03 và TC-API-04 thất bại, đúng hai lỗi BUG-01 và BUG-04.
+
+**Ghi chú TC-API-07:** ca này cũng qua trên mã cũ, vì SQLite cục bộ chạy các câu lệnh lần lượt nên không tái hiện được tranh chấp. Việc cấp số trong một câu `UPDATE ... WHERE status = 'registered'` loại bỏ khoảng hở giữa đọc và ghi; rủi ro trên Turso qua mạng mới được lập luận, chưa đo.
+
+## 3. Độ phủ (`npm run test:coverage`, 29/12/2026)
+
+| Tệp | Dòng | Nhánh | Hàm | Dòng ở v1.0 |
+|---|---|---|---|---|
+| `alerts.js` | 100% | 100% | 90,9% | (chưa có) |
+| `database.js` | 91,3% | 70,8% | 100% | 91,0% |
+| `http.js` | 96,2% | 75,0% | 100% | (chưa có) |
+| `medications.js` | 95,8% | 73,8% | 85,0% | 95,8% |
+| `server.js` | 80,6% | 64,7% | 75,0% | 59,5% |
+
+Phần `server.js` chưa phủ: thống kê bác sĩ, thêm/sửa lịch làm việc, ICD-10, SOAP, chỉ định xét nghiệm, tương tác thuốc, ký xác nhận và các nhánh lỗi 500. Frontend chưa có test đơn vị, chỉ có kịch bản giao diện.
+
+## 4. Hiệu năng
+
+Đo trên container 4 nhân, Node 22.24, SQLite, dữ liệu seed, 29/12/2026. Mỗi API gọi 200 lần tuần tự (`scripts/bench-api.js`):
 
 | API | n | p50 (ms) | p95 (ms) | max (ms) |
 |---|---|---|---|---|
-| GET /api/visits/queue (bác sĩ) | 200 | 3.0 | 4.5 | 8.8 |
-| GET /api/patients (bác sĩ) | 200 | 3.4 | 6.6 | 10.9 |
-| GET /api/visits/mine (bệnh nhân) | 200 | 1.7 | 2.3 | 6.2 |
-| GET /api/medications/mine (bệnh nhân) | 200 | 2.0 | 2.3 | 6.3 |
+| GET /api/visits/queue (bác sĩ) | 200 | 2,5 | 3,9 | 30,1 |
+| GET /api/patients (bác sĩ) | 200 | 3,5 | 6,1 | 14,8 |
+| GET /api/visits/mine (bệnh nhân) | 200 | 2,1 | 3,6 | 24,3 |
+| GET /api/medications/mine (bệnh nhân) | 200 | 1,4 | 2,0 | 4,6 |
 
-Giới hạn: số đo trên máy cục bộ (container 4 nhân, SQLite file). Bản Render dùng Turso qua mạng và gói miễn phí ngủ khi không có truy cập (lần đầu khoảng 1 phút), nên **chưa** khẳng định NFR-01 (p95 < 500 ms) trên production.
+`GET /api/health` sau 890 yêu cầu của lần đo: p50 1,7 ms, p95 4,7 ms, 0 lỗi 5xx.
 
-## 5. Kiểm thử thủ công trên bản triển khai (19/12/2026)
+### Benchmark truy vấn hàng đợi
 
-Chạy trên https://cre-hint.onrender.com, commit `5fb867e`, tài khoản bệnh nhân demo BN0013; ảnh trong [`screenshots/`](screenshots/).
+`npm run bench` đo truy vấn hàng đợi một ngày (trung bình 50 lần) khi có và khi ép bỏ index `idx_visits_date_queue`:
 
-| Mã | Kết quả mong đợi | Kết quả thực tế | Đánh giá | Ảnh |
-|---|---|---|---|---|
-| TC-01 | Bác sĩ vào đúng màn hình; bệnh nhân gọi API bác sĩ bị 403 | Đăng nhập bác sĩ 200, mở hàng đợi 200; sai mật khẩu 401; token bệnh nhân gọi `/api/visits/queue`, `/api/stats/doctor` → 403; token nhân viên gọi `/api/patients` → 403; không token 401 | Đạt | [login.png](screenshots/login.png) |
-| TC-02 | `waiting`, số liên tục, bệnh nhân thấy số và người chờ | Tạo lượt trực tiếp 201; tiếp nhận 200, số #1; lượt thứ hai số #2; tiếp nhận lại 409; bệnh nhân thấy #1, 0 người phía trước | Đạt | [reception.png](screenshots/reception.png) |
-| TC-03 | `waiting → called → in_progress` hoặc `absent` | Lượt #1 called → in_progress; lượt #2 called → absent; bệnh nhân nhận 2 thông báo | Đạt | [queue.png](screenshots/queue.png) |
-| TC-04 | Lưu dữ liệu viện; đủ 4 khối gợi ý | HIS valid, cảnh báo thiếu BNP/NT-proBNP, sinh hiệu lấy từ lần đo tại quầy; 4 khối; đồng ý toàn bộ → 4/4 | Đạt | [ai.png](screenshots/ai.png) |
-| TC-05 | 2 phiên bản; khôi phục đúng bản 1 | Bản #1 (Bisoprolol 2,5 mg), #2 (5 mg); khôi phục #1 đúng nội dung, sinh thêm #3 | Đạt | [editor.png](screenshots/editor.png) |
-| TC-06 | Nháp bị ẩn; công bố xong thấy đủ | Trước công bố các trường rỗng; sau công bố thấy kết luận, 2 thuốc, ngày tái khám, thông báo | Đạt | [patient_result.png](screenshots/patient_result.png) |
-| TC-07 | Sinh hiệu hợp lệ được lưu; vượt ngưỡng bị từ chối | SpO2 150 → 400; cân nặng 0 → 400; bộ hợp lệ lưu và hiện trong lịch sử | Đạt (kèm BUG-02) | [patient_vitals.png](screenshots/patient_vitals.png) |
+| Số lượt khám giả lập | Có index | Không index | Ngày đo |
+|---|---|---|---|
+| 20.000 | 0,10 ms (`SEARCH … USING INDEX`) | 1,19 ms (`SCAN` + `TEMP B-TREE`) | 29/12 |
+| 100.000 | 0,17 ms | 6,86 ms | 19/12 (v1.0) |
+
+Giới hạn: đây là số đo cục bộ, gọi tuần tự, không phải thử tải. Bản Render dùng Turso qua mạng và gói miễn phí ngủ khi không có truy cập, nên **chưa** khẳng định NFR-01 (p95 < 500 ms) cho bản triển khai. Từ v1.1, mở https://cre-hint.onrender.com/api/health để xem p50/p95 thật của bản đang chạy.
+
+## 5. Kiểm thử luồng chính
+
+### 5.1. Bản v1.1.0 trên trình duyệt (29/12/2026, tự động)
+
+Dữ liệu seed, chạy một lượt từ đầu đến cuối. Không có lỗi JavaScript hay HTTP 5xx.
+
+| Mã | Kịch bản | Kết quả ngày 29/12/2026 | Ảnh |
+|---|---|---|---|
+| TC-01 | Ba vai trò đăng nhập | Đạt. Vào đúng màn hình; token bệnh nhân gọi hàng đợi bác sĩ nhận 403 | [01-dang-nhap.png](screenshots/01-dang-nhap.png) |
+| TC-02 | Đặt lịch, tiếp nhận, cấp số | Đạt. BN0009 được cấp số #7, bệnh nhân thấy số | [05-nhap-sinh-hieu.png](screenshots/05-nhap-sinh-hieu.png) |
+| TC-03 | Gọi khám | Đạt. waiting → called → in_progress | [06-hang-doi.png](screenshots/06-hang-doi.png) |
+| TC-04 | AI-CDSS mô phỏng | Đạt. 4 khối gợi ý, đồng ý 4/4 | [07-ai-cdss.png](screenshots/07-ai-cdss.png) |
+| TC-05 | Lưu nháp, khôi phục phiên bản | Đạt. Bản 1 về đúng nội dung và ngày tái khám | [08-ket-luan-phien-ban.png](screenshots/08-ket-luan-phien-ban.png) |
+| TC-06 | Privacy Gate | Đạt. Nháp bị ẩn; công bố xong bệnh nhân thấy kết luận | [09-ket-qua-kham.png](screenshots/09-ket-qua-kham.png) |
+| TC-07 | Lịch sử sinh hiệu | Đạt. Hiện các lần đo tại quầy | [13-lich-su-sinh-hieu.png](screenshots/13-lich-su-sinh-hieu.png) |
+| TC-08 | Ngưỡng riêng theo bệnh nhân | Đạt. Đặt tăng 1 kg trong 7 ngày thì BN0001 có cảnh báo tăng cân | [15-nguong-va-xu-huong.png](screenshots/15-nguong-va-xu-huong.png) |
+
+### 5.2. Bản v1.0 trên Render (19/12/2026, chạy tay)
+
+Chạy trên https://cre-hint.onrender.com, commit `5fb867e`, tài khoản bệnh nhân demo BN0013. Đây là số liệu lịch sử của bản trước; ảnh cũ đã bỏ khỏi thư mục để ảnh trong bài khớp với v1.1.0.
+
+| Mã | Kết quả mong đợi | Kết quả thực tế | Đánh giá |
+|---|---|---|---|
+| TC-01 | Bác sĩ vào đúng màn hình; bệnh nhân gọi API bác sĩ bị 403 | Đăng nhập bác sĩ 200, mở hàng đợi 200; sai mật khẩu 401; token bệnh nhân gọi `/api/visits/queue`, `/api/stats/doctor` → 403; token nhân viên gọi `/api/patients` → 403; không token 401 | Đạt |
+| TC-02 | `waiting`, số liên tục, bệnh nhân thấy số và người chờ | Tạo lượt trực tiếp 201; tiếp nhận 200, số #1; lượt thứ hai số #2; tiếp nhận lại 409; bệnh nhân thấy #1, 0 người phía trước | Đạt |
+| TC-03 | `waiting → called → in_progress` hoặc `absent` | Lượt #1 called → in_progress; lượt #2 called → absent; bệnh nhân nhận 2 thông báo | Đạt |
+| TC-04 | Lưu dữ liệu viện; đủ 4 khối gợi ý | HIS valid, cảnh báo thiếu BNP/NT-proBNP, sinh hiệu lấy từ lần đo tại quầy; 4 khối; đồng ý toàn bộ → 4/4 | Đạt |
+| TC-05 | 2 phiên bản; khôi phục đúng bản 1 | Bản #1 (Bisoprolol 2,5 mg), #2 (5 mg); khôi phục #1 đúng nội dung, sinh thêm #3 | Đạt |
+| TC-06 | Nháp bị ẩn; công bố xong thấy đủ | Trước công bố các trường rỗng; sau công bố thấy kết luận, 2 thuốc, ngày tái khám, thông báo | Đạt |
+| TC-07 | Sinh hiệu hợp lệ được lưu; vượt ngưỡng bị từ chối | SpO2 150 → 400; cân nặng 0 → 400; bộ hợp lệ lưu và hiện trong lịch sử | Đạt (kèm BUG-02) |
 
 ## 6. Lỗi phát hiện và xử lý
 
-| Mã | Mô tả | Mức | Trạng thái | Bằng chứng sửa |
+| Mã | Mô tả | Mức | Trạng thái | Bằng chứng |
 |---|---|---|---|---|
-| BUG-01 | `GET /api/me` luôn 500 (chọn cột `name` không tồn tại) | Trung bình | Đã sửa | PR #2, TC-API-03 |
-| BUG-02 | Khôi phục phiên đăng nhập không tải sinh hiệu ở Tổng quan bệnh nhân | Thấp | Đã sửa | PR #2 (`App.jsx`), chưa có test giao diện |
-| BUG-03 | Sau khôi phục phiên bản, ô "Hẹn ngày tái khám" phía bác sĩ để trống | Thấp | **Chưa sửa** | Backlog B-07 |
-| BUG-04 | `PUT /api/patients/:userId/profile` không cần đăng nhập | **Cao** (ai cũng sửa được hồ sơ) | Đã sửa | PR #2, TC-API-04 |
-| BUG-05 | Bác sĩ lưu nháp sau khi đã công bố làm kết quả quay về `draft`, bệnh nhân mất quyền xem | Trung bình | **Chưa sửa** (phát hiện khi viết RTM) | Backlog B-03 |
+| BUG-01 | `GET /api/me` luôn trả 500 | Trung bình | Đã sửa (v1.0) | TC-API-03 |
+| BUG-02 | Tải lại trang thì Tổng quan bệnh nhân không có sinh hiệu | Thấp | Đã sửa (v1.0) | PR #2 |
+| BUG-03 | Sau khôi phục phiên bản, ô "Hẹn ngày tái khám" để trống | Thấp | Không tái hiện được ở v1.1.0 | TC-API-24, TC-05 kiểm ngày tái khám |
+| BUG-04 | `PUT /api/patients/:userId/profile` không cần đăng nhập | **Cao** | Đã sửa (v1.0) | TC-API-04 |
+| BUG-05 | Soạn lại sau công bố làm bệnh nhân mất quyền xem kết quả | Trung bình | Đã sửa (v1.1.0) | TC-API-16 |
+| BUG-06 | Trang Lịch làm việc trả lỗi 500 (sai dấu nháy trong SQL) | Trung bình | Đã sửa (v1.1.0) | TC-API-15, [ảnh](screenshots/18-lich-lam-viec.png) |
+| BUG-07 | Giờ hiển thị lệch 7 tiếng vì đọc giờ UTC như giờ địa phương | Thấp | Đã sửa (v1.1.0) | `frontend/src/date.js` |
+
+Giới hạn và ảnh hưởng: [GIOI_HAN_LOI_DA_BIET.md](GIOI_HAN_LOI_DA_BIET.md).
 
 ## 7. Chưa kiểm thử
 
-- Kiểm thử tải và đo p95 trên bản Render/Turso.
-- Kiểm thử giao diện tự động (chưa có Playwright/Vitest cho React).
-- Kiểm thử bảo mật có công cụ (OWASP ZAP, kiểm thử xâm nhập). `npm audit` ngày 19/12 báo 4 lỗ hổng ở backend (2 cao) và 2 ở frontend (1 nghiêm trọng, trong công cụ build); đã cập nhật phụ thuộc trong PR #2, chạy lại còn 0. Bước `npm audit` chưa đưa vào CI.
+- v1.1.0 trên Render/Turso, thử tải và p95 của bản triển khai.
+- Quét bảo mật bằng công cụ (ZAP), kiểm thử xâm nhập.
+- Trình duyệt khác Chromium; điện thoại thật.
 - Khôi phục từ bản sao lưu Turso.

@@ -7,6 +7,8 @@
 | **Thành viên** | TV1, TV2, TV3 (họ tên, MSSV ghi trong bản PDF trên MS Teams) | **Ngày kiểm tra** | 20/12/2026 |
 | **Link Pull Request** | [fossbk-spec/ktpmud-project#109](https://github.com/fossbk-spec/ktpmud-project/pull/109) | **Commit hash dùng để chấm** | commit mới nhất của PR #109 tại hạn nộp (tab Commits) |
 
+> **Cập nhật 29/12/2026 (v1.1.0, `777e8e0`):** các số liệu về mã, test và CSDL bên dưới đã cập nhật theo phiên bản này. Nội dung về quá trình, bài học cá nhân và khảo sát giữ như bản nộp 20/12.
+
 Mọi đường dẫn tương đối bên dưới trỏ vào thư mục `submissions/suy_tim_173820_n12/` trong PR. Mã nguồn được chụp trong [`src/`](src/) tại commit CRE-HINT ghi ở [README](README.md).
 
 ---
@@ -22,7 +24,7 @@ Nhóm đi qua 8 giai đoạn, không theo thác nước thuần mà lặp ở ph
 | Yêu cầu (T5–6) | UC1–6, FR/NFR MoSCoW, RTM | TV1, TV2 | Privacy Gate bắt buộc; AI chỉ gợi ý | [SRS_RTM.md](report/SRS_RTM.md) |
 | Thiết kế (T7–8) | C4, DFD, ERD, ADR | TV2 | Monolith + SQLite/libSQL, JWT, phiên bản bệnh án | [adr/](report/adr/), [ERD.md](report/ERD.md) |
 | Lập trình (T6–12) | Repo CRE-HINT | TV1 (demo đầu), TV3 (UI), TV2 (backend) | Đổi sang Turso (09/11); sinh hiệu do nhân viên nhập (25/11); đơn thuốc có cấu trúc | [`cea862c`](https://github.com/truonghoanglong364/CRE-HINT/commit/cea862c), [PR #1](https://github.com/truonghoanglong364/CRE-HINT/pull/1), [`c6c60ba`](https://github.com/truonghoanglong364/CRE-HINT/commit/c6c60ba), [`6cd3e4e`](https://github.com/truonghoanglong364/CRE-HINT/commit/6cd3e4e) |
-| Kiểm thử (T14–15) | 7 ca thủ công, 15 test tự động, coverage, benchmark | TV1, TV2 | Sửa lỗi bảo mật trước khi nộp; thêm CI | [TEST_REPORT.md](report/TEST_REPORT.md), [PR #2](https://github.com/truonghoanglong364/CRE-HINT/pull/2) |
+| Kiểm thử (T14–15) | 31 test tự động, 8 kịch bản giao diện, coverage, benchmark (v1.0: 15 test, 7 ca tay) | TV1, TV2 | Sửa lỗi bảo mật trước khi nộp; thêm CI | [TEST_REPORT.md](report/TEST_REPORT.md), [PR #2](https://github.com/truonghoanglong364/CRE-HINT/pull/2) |
 | Triển khai (T9→) | Render + Turso, CI | TV2 | Một dịch vụ cho API + SPA | `src/render.yaml`, https://cre-hint.onrender.com |
 | Đánh giá (T14–15) | Bảng chỉ số, khảo sát, backlog | Cả nhóm | Công khai giới hạn thay vì suy diễn | [EVALUATION.md](report/EVALUATION.md), [BACKLOG_ROADMAP.md](report/BACKLOG_ROADMAP.md) |
 
@@ -30,13 +32,13 @@ Nhóm đi qua 8 giai đoạn, không theo thác nước thuần mà lặp ở ph
 
 ## Câu 2. Truy vết từ vấn đề đến sản phẩm (8 điểm)
 
-RTM đầy đủ 25 FR (endpoint, dòng mã, bảng, test, commit, trạng thái): [report/SRS_RTM.md §4](report/SRS_RTM.md#4-rtm). Hai chuỗi chi tiết: [§5](report/SRS_RTM.md#5-hai-chuỗi-truy-vết-chi-tiết).
+RTM đầy đủ 27 FR (user story, màn hình, endpoint, dòng mã, bảng, test, commit, trạng thái): [report/SRS_RTM.md §4](report/SRS_RTM.md#4-rtm). Hai chuỗi chi tiết: [§5](report/SRS_RTM.md#5-hai-chuỗi-truy-vết-chi-tiết).
 
-**Chuỗi A — Privacy Gate.** Vấn đề: bệnh nhân không được đọc kết luận còn đang soạn → FR-4.5, FR-5.2, NFR-05, US-06 → AC: trước publish các trường kết luận/đơn thuốc `null`, sau publish đầy đủ + thông báo → thiết kế `result_status` + `visit_versions` ([ADR-004](report/adr/ADR-004-phien-ban-va-privacy-gate.md)) → mã `publicVisit()` [server.js#L58](src/backend/server.js#L58), `GET /api/visits/mine` [#L314](src/backend/server.js#L314), `POST /api/visits/{id}/publish` trong giao dịch [#L516](src/backend/server.js#L516) → test `TC-API-08`, `TC-API-11`, TC-06 → demo: [patient_result.png](report/screenshots/patient_result.png).
+**Chuỗi A — Privacy Gate.** Vấn đề: bệnh nhân không được đọc kết luận còn đang soạn → FR-4.5, FR-5.2, NFR-05, US-06 → AC: trước publish các trường kết luận/đơn thuốc `null`, sau publish đầy đủ + thông báo → thiết kế `result_status` + `visit_versions` ([ADR-004](report/adr/ADR-004-phien-ban-va-privacy-gate.md)) → mã `publicVisit()` [server.js#L66](src/backend/server.js#L66), `GET /api/visits/mine` [#L392](src/backend/server.js#L392), `POST /api/visits/{id}/publish` trong giao dịch [#L601](src/backend/server.js#L601) → test `TC-API-08`, `TC-API-11`, TC-06 → demo: [09-ket-qua-kham.png](report/screenshots/09-ket-qua-kham.png).
 
-**Chuỗi B — Tiếp nhận, cấp số không trùng.** Vấn đề: không biết lượt khám ở bước nào, bệnh nhân không biết còn bao nhiêu người → FR-1.3, FR-5.1, US-01/02 → AC: số tăng theo ngày, sinh hiệu sai 400, tiếp nhận lại 409, đồng thời không trùng → thiết kế activity diagram, [ADR-005](report/adr/ADR-005-sinh-hieu-do-nhan-vien-nhap.md), index `(visit_date, queue_number)` → mã `parseVitals` [#L174](src/backend/server.js#L174), `check-in` [#L557](src/backend/server.js#L557) → test `TC-API-06`, `TC-API-07`, TC-02, TC-07 → demo: [reception.png](report/screenshots/reception.png).
+**Chuỗi B — Tiếp nhận, cấp số không trùng.** Vấn đề: không biết lượt khám ở bước nào, bệnh nhân không biết còn bao nhiêu người → FR-1.3, FR-5.1, US-01/02 → AC: số tăng theo ngày, sinh hiệu sai 400, tiếp nhận lại 409, đồng thời không trùng → thiết kế activity diagram, [ADR-005](report/adr/ADR-005-sinh-hieu-do-nhan-vien-nhap.md), index `(visit_date, queue_number)` → mã `parseVitals` [#L215](src/backend/server.js#L215), `check-in` [#L642](src/backend/server.js#L642) → test `TC-API-06`, `TC-API-07`, TC-02 → demo: [05-nhap-sinh-hieu.png](report/screenshots/05-nhap-sinh-hieu.png).
 
-**Khoảng trống phát hiện:** FR-5.3 (bệnh nhân tự gửi sinh hiệu) không còn trong sản phẩm; tính năng theo dõi thuốc có trong sản phẩm nhưng chưa có trong SRS (đề xuất FR-5.5); 7/25 FR chưa có test tự động; Chuỗi A hở ở chỗ lưu nháp sau khi công bố làm kết quả quay về nháp (BUG-05, [issue #5](https://github.com/truonghoanglong364/CRE-HINT/issues/5)); Chuỗi B chưa chứng minh được race condition bằng test.
+**Khoảng trống phát hiện:** FR-5.3 (bệnh nhân tự gửi sinh hiệu) không còn trong sản phẩm; kiểm tra dữ liệu viện (FR-2.3) là giá trị cố định nên chỉ tính một phần; FR-5.5 và FR-1.6 được thêm sau SRS v1.0; lỗi BUG-05 của Chuỗi A đã sửa ở v1.1.0 (`TC-API-16`); Chuỗi B chưa chứng minh được race condition bằng test.
 
 ## Câu 3. Quản lý thay đổi và quyết định kỹ thuật (6 điểm)
 
@@ -54,12 +56,12 @@ RTM đầy đủ 25 FR (endpoint, dòng mã, bảng, test, commit, trạng thái
 
 ## Câu 4. Chất lượng triển khai và khả năng tái lập (6 điểm)
 
-- **Cài, chạy, test:** [README §4](README.md#4-cài-đặt--cách-sử-dụng): `npm run install:all` → `npm run seed` → `npm start` → `npm run dev`; `npm test`. Không cần `.env` khi chạy cục bộ; mật khẩu demo không ghi cứng (biến `SEED_PASSWORD`, thiếu thì seed tự sinh và in ra).
-- **CI:** [`ci.yml`](src/.github/workflows/ci.yml) cài từ đầu trên máy sạch và chạy test backend + lint/build frontend; xanh trên [PR #2](https://github.com/truonghoanglong364/CRE-HINT/pull/2).
+- **Cài, chạy, test:** [README §4](README.md#4-cài-đặt--cách-sử-dụng): một lệnh chạy `npm run demo`, một lệnh test `npm test`. Không cần `.env` khi chạy cục bộ; mật khẩu demo không ghi cứng (biến `SEED_PASSWORD`, thiếu thì seed tự sinh và in ra).
+- **CI:** [`ci.yml`](src/.github/workflows/ci.yml) cài từ đầu trên máy sạch và chạy test backend + lint/build frontend; xanh trên [PR #21](https://github.com/truonghoanglong364/CRE-HINT/pull/21).
 - **Commit hash:** mã trong `src/` = CRE-HINT tại commit ghi trong README; bản PR chấm = commit ở đầu bài.
 - **Ba kịch bản tái hiện** (README §4): tiếp nhận + hàng đợi; khám + AI mô phỏng + Privacy Gate; dùng thuốc. Mỗi kịch bản có test tự động tương ứng và ca thủ công có ảnh. Video demo 5 phút 13 giây: [Google Drive](https://drive.google.com/file/d/116mHASgzGCK9C4WLY94iUZByHhyd2gyL/view?usp=sharing) (bản đầy đủ 11 phút: [link](https://drive.google.com/file/d/12l2FLTwja_LVEJzjqDhibc7sgyDbjvDN/view?usp=sharing)).
-- **Test report:** [TEST_REPORT.md](report/TEST_REPORT.md) — 15/15 pass, coverage, benchmark, 7/7 ca thủ công.
-- **Lỗi còn tồn tại và giới hạn:** BUG-03, BUG-05 chưa sửa; bản Render ngủ khi không dùng (lần đầu ~1 phút); AI là mô phỏng; chưa có test giao diện; chưa đo p95 trên production; chưa diễn tập khôi phục sao lưu. Biến môi trường production (`TURSO_*`, `JWT_SECRET`, `VITE_DEMO_PASSWORD`) đều được liệt kê trong `.env.example` và `render.yaml`.
+- **Test report:** [TEST_REPORT.md](report/TEST_REPORT.md) — 31/31 pass, coverage, benchmark, 8/8 kịch bản giao diện.
+- **Lỗi còn tồn tại và giới hạn:** không còn lỗi đã biết chưa sửa trong luồng chính; bản Render ngủ khi không dùng (lần đầu ~1 phút); AI là mô phỏng; chưa đo p95 trên production; chưa diễn tập khôi phục sao lưu. Đầy đủ: [GIOI_HAN_LOI_DA_BIET.md](report/GIOI_HAN_LOI_DA_BIET.md). Biến môi trường production (`TURSO_*`, `JWT_SECRET`, `VITE_DEMO_PASSWORD`) đều được liệt kê trong `.env.example` và `render.yaml`.
 
 ## Câu 5. Đánh giá kết quả project (10 điểm)
 
@@ -67,10 +69,10 @@ Bảng mục tiêu – chỉ số – phương pháp – kết quả – kết l
 
 | Nhóm | Chỉ số tiêu biểu | Kết quả | Kết luận |
 |---|---|---|---|
-| Chức năng | FR mức Must đạt | 20/21 (FR-5.3 thay đổi có chủ đích) | Đạt |
-| Chức năng | Ca kiểm thử luồng chính | 7/7 trên bản demo | Đạt |
-| Kỹ thuật | Test tự động / coverage | 15/15; `server.js` 59,5% dòng | Luồng chính được phủ |
-| Kỹ thuật | p95 API hàng đợi (NFR-01 < 500 ms) | 4,5 ms cục bộ; chưa đo production | Chỉ kết luận cho môi trường cục bộ |
+| Chức năng | FR mức Must đạt | 19/21 (FR-2.3 một phần, FR-5.3 thay đổi có chủ đích) | Đạt phần lớn |
+| Chức năng | Kịch bản luồng chính | v1.1.0: 8/8 cục bộ; v1.0: 7/7 trên bản demo | Đạt |
+| Kỹ thuật | Test tự động / coverage | 31/31; `server.js` 80,6% dòng | Luồng chính được phủ |
+| Kỹ thuật | p95 API hàng đợi (NFR-01 < 500 ms) | 3,9 ms cục bộ (n = 200); chưa đo production | Chỉ kết luận cho môi trường cục bộ |
 | Kỹ thuật | Truy vấn hàng đợi 100.000 lượt | 0,17 ms có index / 6,9 ms không index | Index hiệu quả |
 | Kỹ thuật | Lỗ hổng phụ thuộc | 6 → 0 sau cập nhật | Đạt |
 | Người dùng | Mức hữu ích (khảo sát 13 người) | 4,08/5; 10/13 chấm 4–5; nhắc thuốc 3,92, nhắc tái khám 4,00 | Tích cực nhưng chấm trên mô tả, mẫu nhỏ |
@@ -85,13 +87,13 @@ Chi tiết: [SURVEY.md](report/SURVEY.md).
 - **Cách đánh giá:** form mô tả quy trình CRE-HINT rồi hỏi mức hữu ích; chưa yêu cầu dùng thử bản demo (đợt sau dùng thử: [#6](https://github.com/truonghoanglong364/CRE-HINT/issues/6)).
 - **Câu hỏi (28):** vai trò, chuyên khoa, kinh nghiệm; cách bệnh nhân gửi chỉ số và khó khăn; chỉ số và ngưỡng cảnh báo, ai nhận; nhắc thuốc/tái khám; thời điểm vào hàng đợi; mức hữu ích 1–5; 3 chức năng ưu tiên; câu hỏi mở.
 - **Bảo vệ dữ liệu:** form không hỏi họ tên, email, điện thoại; repo chỉ chứa số liệu tổng hợp, bảng gốc do nhóm giữ.
-- **Kết quả chính:** hữu ích 4,08/5 (10/13 chấm 4–5); 9/13 đồng ý vào hàng đợi sau tiếp nhận (khớp thiết kế); khó khăn lớn nhất là dữ liệu rải rác và khó phát hiện bất thường (8/13 mỗi ý). **Vấn đề:** cảnh báo bất thường là ưu tiên số 1 (11/13) nhưng ngưỡng đang cố định trong mã; 12/13 muốn thông báo đẩy, sản phẩm chỉ có thông báo trong ứng dụng.
-- **Ba cải tiến ưu tiên → backlog:** (1) ngưỡng mặc định + bác sĩ chỉnh theo bệnh nhân, cân nặng theo mức thay đổi [#17](https://github.com/truonghoanglong364/CRE-HINT/issues/17); (2) thông báo đẩy cho cảnh báo ưu tiên [#18](https://github.com/truonghoanglong364/CRE-HINT/issues/18); (3) biểu đồ xu hướng sinh hiệu phía bác sĩ [#19](https://github.com/truonghoanglong364/CRE-HINT/issues/19).
+- **Kết quả chính:** hữu ích 4,08/5 (10/13 chấm 4–5); 9/13 đồng ý vào hàng đợi sau tiếp nhận (khớp thiết kế); khó khăn lớn nhất là dữ liệu rải rác và khó phát hiện bất thường (8/13 mỗi ý). **Vấn đề:** cảnh báo bất thường là ưu tiên số 1 (11/13) (lúc khảo sát ngưỡng còn cố định trong mã, v1.1.0 đã đổi); 12/13 muốn thông báo đẩy, sản phẩm chỉ có thông báo trong ứng dụng.
+- **Ba cải tiến ưu tiên → backlog:** (1) ngưỡng mặc định + bác sĩ chỉnh theo bệnh nhân, cân nặng theo mức thay đổi [#17](https://github.com/truonghoanglong364/CRE-HINT/issues/17) — **đã làm ở v1.1.0**; (2) thông báo đẩy cho cảnh báo ưu tiên [#18](https://github.com/truonghoanglong364/CRE-HINT/issues/18); (3) biểu đồ xu hướng sinh hiệu phía bác sĩ [#19](https://github.com/truonghoanglong364/CRE-HINT/issues/19) — có bản đầu ở v1.1.0.
 - **Giới hạn:** mẫu nhỏ, không đại diện; 5/13 ngoài chuyên khoa tim mạch (đã tách nhóm, kết quả tương tự); chấm trên mô tả; không khảo sát bệnh nhân trực tiếp.
 
 ## Câu 7. Thiết kế cơ sở dữ liệu và ERD (10 điểm)
 
-- **ERD có phiên bản:** v1 (báo cáo, 9 bảng, vẽ tay) → v2 (19/12, **sinh tự động** từ CSDL thật: 18 bảng, 25 khoá ngoại): [ERD.md](report/ERD.md), [ảnh](report/ERD_v2_20261219.png). **Data dictionary** sinh tự động ở cuối ERD.md. **Schema:** [schema.sql](report/schema.sql); migration tự chạy trong [`database.js`](src/backend/database.js). **Dữ liệu mẫu:** [`seed.js`](src/backend/seed.js). **Mã truy cập dữ liệu:** `server.js`, `medications.js` (SQL tham số hoá).
+- **ERD có phiên bản:** v1 (báo cáo, 9 bảng, vẽ tay) → v2 (19/12, **sinh tự động** từ CSDL thật: 18 bảng, 25 khoá ngoại) → v3 (29/12, 19 bảng, 27 khoá ngoại): [ERD.md](report/ERD.md), [ảnh](report/so-do/21-erd-day-du.png). **Data dictionary** sinh tự động ở cuối ERD.md. **Schema:** [schema.sql](report/schema.sql); migration tự chạy trong [`database.js`](src/backend/database.js). **Dữ liệu mẫu:** [`seed.js`](src/backend/seed.js). **Mã truy cập dữ liệu:** `server.js`, `medications.js` (SQL tham số hoá).
 - **Khoá, cardinality, ràng buộc:** `users` 1–0..1 `patients` (UNIQUE `user_id`); `visits` là trục: 1–N `vitals`, `visit_versions`, `prescription_items`, `hospital_data` → `ai_support` → 0..4 `ai_block_reviews` (UNIQUE `ai_support_id, block`); CHECK cho mọi cột trạng thái; `ON DELETE CASCADE` cho dữ liệu phụ thuộc, `SET NULL` cho người thực hiện.
 - **Lịch sử dữ liệu:** kết luận → `visit_versions` bất biến; gợi ý AI giữ nguyên văn, quyết định bác sĩ tách riêng; phác đồ cũ chuyển `stopped`; sinh hiệu chỉ thêm.
 - **Quan hệ được bảo vệ:** `prescription_items` (đơn nháp của lượt khám) tách khỏi `patient_medications` (phác đồ đã công bố, chụp lại khi publish) và `medication_doses` chỉ trỏ vào bản đã công bố. Nhờ đó bác sĩ sửa nháp không làm hỏng nhật ký liều của bệnh nhân, và bệnh nhân không thấy đơn chưa công bố. Lặp `drug_name, dose` là dư thừa có chủ đích (bản chụp). `UNIQUE(medication_id, dose_date, slot)` chặn ghi trùng. Phân tích: [ERD.md](report/ERD.md#quan-hệ-được-bảo-vệ-visits--prescription_items--patient_medications--medication_doses).
@@ -102,22 +104,22 @@ Chi tiết: [SURVEY.md](report/SURVEY.md).
 Phân tích: [DATA_INTEGRITY_SECURITY.md](report/DATA_INTEGRITY_SECURITY.md).
 
 - **Luồng ghi được phân tích:** tiếp nhận (`check-in`) và công bố (`publish`).
-- **Race condition:** cấp số cũ đọc `MAX+1` rồi ghi ở hai câu → có thể trùng số. Nay cấp số trong một `UPDATE ... WHERE id = ? AND status = 'registered'`, `changes = 0` → 409 ([server.js#L573](src/backend/server.js#L573)). Test `TC-API-07` (tự nhận: chưa tái hiện được lỗi trên mã cũ).
+- **Race condition:** cấp số cũ đọc `MAX+1` rồi ghi ở hai câu → có thể trùng số. Nay cấp số trong một `UPDATE ... WHERE id = ? AND status = 'registered'`, `changes = 0` → 409 ([server.js#L658](src/backend/server.js#L658)). Test `TC-API-07` (tự nhận: chưa tái hiện được lỗi trên mã cũ).
 - **Transaction:** công bố ghi 4 bảng; trước đây lỗi giữa chừng có thể làm bệnh nhân mất toàn bộ thuốc đang dùng. Nay chạy trong `db.transaction` ([database.js#L34](src/backend/database.js#L34)); test `TC-API-11` chứng minh rollback.
 - **Validation:** `parseVitals`, `normalizeItems` ở server; CHECK trong CSDL.
 - **Index + query plan:** 7 index mới; hàng đợi chuyển từ `SCAN visits + TEMP B-TREE` sang `SEARCH USING INDEX`, 6,9 ms → 0,17 ms trên 100.000 lượt ([TEST_REPORT.md §4](report/TEST_REPORT.md#4-benchmark-truy-vấn-hàng-đợi)).
-- **Phân quyền:** JWT + `allowRoles`, kiểm tra sở hữu cho dữ liệu bệnh nhân; sửa BUG-04 (API hồ sơ không xác thực). Còn mở: tự đăng ký vai trò bác sĩ, bác sĩ thao tác mọi lượt ([#3](https://github.com/truonghoanglong364/CRE-HINT/issues/3), [#4](https://github.com/truonghoanglong364/CRE-HINT/issues/4)).
+- **Phân quyền:** JWT + `allowRoles`, kiểm tra sở hữu cho dữ liệu bệnh nhân; sửa BUG-04 (API hồ sơ không xác thực). v1.1.0 khoá tự đăng ký vai trò nội bộ và chặn dò mật khẩu. Còn mở: bác sĩ thao tác mọi lượt ([#4](https://github.com/truonghoanglong364/CRE-HINT/issues/4)). Ma trận quyền và bảng OWASP: [mục 4](report/DATA_INTEGRITY_SECURITY.md#4-bảo-mật-và-phân-quyền).
 - **Backup/restore:** dựa vào khôi phục theo thời điểm của Turso, **chưa diễn tập** ([#11](https://github.com/truonghoanglong364/CRE-HINT/issues/11)); khôi phục logic qua `visit_versions` đã kiểm thử (TC-05).
 
 ## Câu 9. Thiết kế API (8 điểm)
 
-- **OpenAPI:** [openapi.yaml](report/openapi.yaml) — 55 thao tác, khớp 55/55 với route trong mã (so tự động), hợp lệ theo `openapi-spec-validator`; có schema, ví dụ request/response, mã lỗi.
+- **OpenAPI:** [openapi.yaml](report/openapi.yaml) — 58 thao tác, khớp 58/58 với route trong mã (`TC-API-22` so trong CI), hợp lệ theo `openapi-spec-validator`; có schema, ví dụ request/response, mã lỗi.
 - **Ba endpoint được bảo vệ:** [API_DESIGN.md](report/API_DESIGN.md)
   1. `POST /api/visits/{id}/check-in` — chuyển trạng thái nên dùng POST trên tài nguyên con; 400/401/403/404/409; chống tiếp nhận hai lần.
   2. `GET /api/visits/mine` — danh tính lấy từ token, không nhận id (chống IDOR); Privacy Gate.
   3. `PUT /api/visits/{id}/ai-review/{block}` — PUT idempotent theo `(ai_support_id, block)`; quy tắc validation theo quyết định.
-- **Test API:** 11 test tích hợp ([api.test.js](src/backend/test/api.test.js)).
-- **Tự nhận:** chưa phân trang, chưa versioning trong URI, response trộn snake_case/camelCase, lỗi chưa có mã máy đọc được.
+- **Test API:** 25 test tích hợp ([api.test.js](src/backend/test/api.test.js)).
+- **Tự nhận:** chưa phân trang, chưa versioning trong URI, response trộn snake_case/camelCase. Lỗi đã thống nhất dạng `{ code, message }` ở v1.1.0.
 
 ## Câu 10. Phản biện tổng thể và kế hoạch sau Tuần 15 (10 điểm)
 
@@ -129,11 +131,11 @@ Phân tích: [DATA_INTEGRITY_SECURITY.md](report/DATA_INTEGRITY_SECURITY.md).
 3. Truy vết và tái lập: RTM nối tới dòng mã và test; ERD/OpenAPI sinh từ mã; CI trên mỗi PR.
 
 **Ba hạn chế / rủi ro còn lại**
-1. Phân quyền chưa đủ cho dùng thật (tự đăng ký vai trò bác sĩ, bác sĩ thấy mọi lượt khám).
+1. Phân quyền chưa đủ cho dùng thật (bác sĩ thao tác được mọi lượt khám, chưa có nhật ký truy cập).
 2. Chưa có bằng chứng hiệu năng production và phản hồi người dùng sau dùng thử.
 3. Quy trình nhóm: ít PR/Issue, tài liệu tụt hậu so với mã, có commit của người ngoài nhóm trong lịch sử.
 
-**Nợ kỹ thuật, mức sẵn sàng, kế hoạch:** [BACKLOG_ROADMAP.md](report/BACKLOG_ROADMAP.md) — sẵn sàng cho demo học tập; chỉ thử nghiệm nội bộ sau khi xong B-01…B-03; không dùng cho bệnh nhân thật. Backlog 14 mục có ưu tiên trên [GitHub Issues #3–#16](https://github.com/truonghoanglong364/CRE-HINT/milestone/1).
+**Nợ kỹ thuật, mức sẵn sàng, kế hoạch:** [BACKLOG_ROADMAP.md](report/BACKLOG_ROADMAP.md) — sẵn sàng cho demo học tập; chỉ thử nghiệm nội bộ sau khi xong B-02; không dùng cho bệnh nhân thật. Backlog 18 mục có ưu tiên trên [GitHub Issues #3–#20](https://github.com/truonghoanglong364/CRE-HINT/milestone/1).
 
 **Đóng góp và bài học cá nhân** (bảng phân công: [CONTRIBUTIONS.md](CONTRIBUTIONS.md))
 

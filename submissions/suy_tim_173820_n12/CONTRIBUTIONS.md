@@ -35,12 +35,12 @@ Repo công khai nên thành viên được ghi bằng mã thành viên (`TV1` = 
 | TV2 | 34% | Phần lớn commit mã nguồn sau Tuần 10 |
 | TV3 | 33% | Một PR lớn về giao diện, slide |
 
-## Bằng chứng trên git (repo CRE-HINT, nhánh `main` đến 19/12/2026)
+## Bằng chứng trên git (repo CRE-HINT, đến v1.1.0, 29/12/2026)
 
 | Mã | Commit / PR | Dòng thêm / xoá (trừ lockfile) | Liên kết |
 |---|---|---|---|
 | TV1 | 1 commit (bản demo đầu, 21/10) | +7.321 / −0 | [`cea862c`](https://github.com/truonghoanglong364/CRE-HINT/commit/cea862c) |
-| TV2 | 8 commit + gộp PR #1 (25/11–02/12), PR #2 (19/12) | +2.956 / −779 (trước PR #2) | [commits](https://github.com/truonghoanglong364/CRE-HINT/commits/main?author=truonghoanglong364), [PR #2](https://github.com/truonghoanglong364/CRE-HINT/pull/2) |
+| TV2 | 8 commit + gộp PR #1 (25/11–02/12), PR #2 (19/12), PR #21 v1.1.0 (29/12, soạn với AI, xem mục K trong [AI_USAGE.md](AI_USAGE.md)) | +2.956 / −779 (trước PR #2); PR #21: +1.400 / −365 | [commits](https://github.com/truonghoanglong364/CRE-HINT/commits/main?author=truonghoanglong364), [PR #2](https://github.com/truonghoanglong364/CRE-HINT/pull/2) |
 | TV3 | 1 PR, 1 commit (18/11) | +5.022 / −4.336 | [PR #1](https://github.com/truonghoanglong364/CRE-HINT/pull/1), [`d9c8404`](https://github.com/truonghoanglong364/CRE-HINT/commit/d9c8404) |
 
 Số dòng không phản ánh công sức: bản demo đầu và PR giao diện gồm nhiều CSS; tài liệu, sơ đồ, khảo sát, kiểm thử thủ công không nằm trong git. Một phần mã của TV2 được viết với trợ giúp của AI (khai báo trong [AI_USAGE.md](AI_USAGE.md)); TV2 chịu trách nhiệm giải thích phần đó.

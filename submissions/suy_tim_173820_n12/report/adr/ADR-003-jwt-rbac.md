@@ -12,4 +12,5 @@
 ## Hệ quả
 - Kiểm tra quyền sở hữu (bệnh nhân chỉ xem dữ liệu của mình) phải viết thêm trong từng route, ví dụ `GET /api/vitals`, `PUT /api/patients/:userId/profile`, `POST /api/medications/:id/doses` (truy vấn có `AND patient_id = ?`).
 - Lỗi đã gặp: `PUT /api/patients/:userId/profile` thiếu middleware nên ai cũng sửa được hồ sơ (BUG-04), sửa ở [CRE-HINT PR #2](https://github.com/truonghoanglong364/CRE-HINT/pull/2), có test hồi quy `TC-API-04`.
-- Nợ kỹ thuật: `/api/register` cho tự đăng ký vai trò bác sĩ/nhân viên; bác sĩ thao tác được mọi lượt khám, chưa giới hạn theo bác sĩ phụ trách; chưa rate limit đăng nhập.
+- **Cập nhật v1.1 (29/12):** tự đăng ký vai trò bác sĩ/nhân viên cần mã mời `STAFF_INVITE_CODE`, chưa cấu hình thì bị chặn (`TC-API-21`); đăng nhập sai 10 lần trong 15 phút bị chặn tạm thời (`TC-API-19`).
+- Nợ kỹ thuật: bác sĩ thao tác được mọi lượt khám, chưa giới hạn theo bác sĩ phụ trách (B-02); token nằm trong `localStorage`, không thu hồi được trước 12 giờ.

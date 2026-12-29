@@ -17,4 +17,5 @@ Bác sĩ thường sửa kết luận nhiều lần trong một lượt khám. B
 
 ## Hệ quả
 - Kiểm chứng: `TC-API-08` (bản nháp bị ẩn, công bố xong mới thấy, có ≥ 2 phiên bản), `TC-API-11` (rollback), ca thủ công TC-05, TC-06.
+- **Cập nhật v1.1 (29/12):** `publicVisit()` trả bản công bố gần nhất khi bác sĩ đang soạn lại. Trước đó lượt khám quay về `draft` và bệnh nhân mất kết quả (BUG-05), nay có `TC-API-16`.
 - Dư thừa có chủ đích: `visit_versions` lặp lại các cột của `visits` vì là bản chụp lịch sử, không phải dữ liệu nguồn.
