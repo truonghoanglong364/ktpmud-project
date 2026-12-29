@@ -1,6 +1,6 @@
 # Đánh giá kết quả project theo chỉ số — CRE-HINT
 
-Mục tiêu ban đầu lấy từ SRS v1.0 (báo cáo mục 3) và kế hoạch (mục 2.5). Số liệu đo trên v1.1.0 (`777e8e0`) ngày 29/12/2026 trừ khi ghi khác. Chỉ số người dùng lấy từ khảo sát 13 phản hồi ngày 19/12/2026 ([SURVEY.md](SURVEY.md)).
+Mục tiêu ban đầu lấy từ SRS v1.0 (báo cáo mục 3) và kế hoạch (mục 2.5). Số liệu đo trên v1.1.0 (`4bc427d`) ngày 29/12/2026 trừ khi ghi khác. Chỉ số người dùng lấy từ khảo sát 13 phản hồi ngày 19/12/2026 ([SURVEY.md](SURVEY.md)).
 
 ## 1. Chỉ số chức năng
 
@@ -15,10 +15,10 @@ Mục tiêu ban đầu lấy từ SRS v1.0 (báo cáo mục 3) và kế hoạch 
 
 | Mục tiêu | Chỉ số | Phương pháp đo | Kết quả | Kết luận |
 |---|---|---|---|---|
-| Không hồi quy khi sửa | Test tự động pass trên CI | GitHub Actions trên [PR #21](https://github.com/truonghoanglong364/CRE-HINT/pull/21) | 31/31 pass; frontend lint + build pass; `npm audit` 0 lỗ hổng | Đạt (từ 19/12) |
-| Độ phủ mã backend | % dòng | `npm run test:coverage` | `server.js` 80,6% (v1.0: 59,5%), `alerts.js` 100%, `http.js` 96,2%, `medications.js` 95,8%, `database.js` 91,3% | Luồng chính được phủ; chức năng phụ chưa |
-| NFR-01 hiệu năng | p95 API hàng đợi, danh sách BN < 500 ms | `scripts/bench-api.js`, 200 lượt, cục bộ | p95 3,9 ms và 6,1 ms (cục bộ, n = 200 mỗi API) | Đạt cục bộ; **chưa đo trên Render/Turso** nên không kết luận cho production |
-| Khả năng mở rộng truy vấn | Thời gian truy vấn hàng đợi theo số lượt khám | `npm run bench` | 20.000 lượt: 0,10 ms có index, 1,19 ms không index | Index có tác dụng rõ (≈ 12 lần; ≈ 40 lần với 100.000 lượt, đo 19/12) |
+| Không hồi quy khi sửa | Test tự động pass trên CI | GitHub Actions trên [PR #21](https://github.com/truonghoanglong364/CRE-HINT/pull/21) | 35/35 pass; frontend lint + build pass; `npm audit` 0 lỗ hổng | Đạt (từ 19/12) |
+| Độ phủ mã backend | % dòng | `npm run test:coverage` | `server.js` 80,6% (v1.0: 59,5%), `alerts.js` 100%, `http.js` 97,1%, `medications.js` 97,7%, `database.js` 91,3% | Luồng chính được phủ; chức năng phụ chưa |
+| NFR-01 hiệu năng | p95 API hàng đợi, danh sách BN < 500 ms | `scripts/bench-api.js`, 200 lượt, cục bộ | p95 4,4 ms và 6,2 ms (cục bộ, n = 200 mỗi API) | Đạt cục bộ; **chưa đo trên Render/Turso** nên không kết luận cho production |
+| Khả năng mở rộng truy vấn | Thời gian truy vấn hàng đợi theo số lượt khám | `npm run bench` | 20.000 lượt: 0,09 ms có index, 1,20 ms không index | Index có tác dụng rõ (≈ 13 lần; ≈ 40 lần với 100.000 lượt, đo 19/12) |
 | NFR-02, NFR-05 bảo mật | Số lỗi kiểm soát truy cập còn mở | Rà mã + test | BUG-04 đã sửa; tự đăng ký vai trò nội bộ đã khoá; đã chặn dò mật khẩu. Còn mở: bác sĩ thao tác được mọi lượt, chưa có nhật ký truy cập | Đạt một phần, xem [bảng OWASP](DATA_INTEGRITY_SECURITY.md#42-đối-chiếu-owasp-top-102025-rút-gọn) |
 | Phụ thuộc an toàn | Số lỗ hổng `npm audit` | `npm audit` | 0 ở cả hai gói (29/12); trước 19/12 có 6 | Đạt; chạy trong CI |
 | NFR-04 tải trang | Kích thước bundle | `npm run build` | JS 384 KB (gzip 104 KB), CSS 47 KB | Hợp lý; chưa đo thời gian tải thực |

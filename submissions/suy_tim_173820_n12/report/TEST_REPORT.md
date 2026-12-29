@@ -2,24 +2,26 @@
 
 | Lớp kiểm thử | N | Kết quả | Môi trường, thời gian |
 |---|---|---|---|
-| Test tự động (`npm test`) | 31 ca: 25 API, 6 đơn vị | **31/31 đạt** | Node 22, SQLite tạm, 29/12/2026 |
+| Test tự động (`npm test`) | 35 ca: 29 API, 6 đơn vị | **35/35 đạt** | Node 22, SQLite tạm, 29/12/2026 |
 | Kịch bản giao diện (`scripts/ui-walkthrough.js`) | 8 kịch bản, 18 ảnh | **8/8 đạt** | Chromium, máy cục bộ, SQLite, 29/12/2026 |
 | Kiểm thử tay v1.0 | 7 ca | 7/7 đạt | Bản Render, 19/12/2026 |
 
-Mã nguồn được kiểm: `src/` = CRE-HINT [`777e8e0`](https://github.com/truonghoanglong364/CRE-HINT/commit/777e8e0) (v1.1.0). **Chưa chạy lại trên Render và Turso** cho v1.1.0.
+Mã nguồn được kiểm: `src/` = CRE-HINT [`4bc427d`](https://github.com/truonghoanglong364/CRE-HINT/commit/4bc427d) (v1.1.0). **Chưa chạy lại trên Render và Turso** cho v1.1.0.
+
+**Chiến lược:** test tích hợp API là lớp chính, vì luật nghiệp vụ nằm ở server và CSDL; test đơn vị cho phần tính toán thuần (ngưỡng cảnh báo, dòng thuốc, ngày); 8 kịch bản trình duyệt cho luồng chính. Phần chỉ kiểm bằng mắt là bố cục và chữ trên giao diện, qua 18 ảnh. Mỗi lần chạy tạo CSDL tạm riêng rồi xoá, không đụng dữ liệu demo.
 
 ## 1. Tái lập
 
 ```bash
 cd src
-npm test                    # 31 ca, không cần mạng, không cần .env
+npm test                    # 35 ca, không cần mạng, không cần .env
 npm run test:coverage       # kèm độ phủ
 npm run bench --prefix backend
 SEED_PASSWORD=... node backend/scripts/bench-api.js 200
 SEED_PASSWORD=... node scripts/ui-walkthrough.js <thư mục ảnh>   # cần gói playwright
 ```
 
-CI ([`ci.yml`](../src/.github/workflows/ci.yml)) chạy test kèm độ phủ, lint, build và `npm audit` cho mỗi pull request và mỗi lần đẩy lên `main`. Kết quả: [tab Checks của PR #21](https://github.com/truonghoanglong364/CRE-HINT/pull/21/checks).
+CI ([`ci.yml`](../src/.github/workflows/ci.yml)) chạy test kèm độ phủ, lint, build, `npm audit`, 8 kịch bản giao diện trên Chromium và dựng Docker Compose cho mỗi pull request và mỗi lần đẩy lên `main`. Kết quả: [tab Checks của PR #21](https://github.com/truonghoanglong364/CRE-HINT/pull/21/checks).
 
 ## 2. Test tự động
 
@@ -50,6 +52,10 @@ CI ([`ci.yml`](../src/.github/workflows/ci.yml)) chạy test kèm độ phủ, l
 | TC-API-23 | Gọi, bắt đầu, vắng mặt; thông báo đến đúng người | FR-1.2, 1.4, 5.1, 5.4 | Pass |
 | TC-API-24 | Khôi phục phiên bản đúng nội dung, đơn thuốc, ngày tái khám | FR-4.2, 4.3 | Pass |
 | TC-API-25 | Tạo, sửa, dùng, xoá mẫu kết quả; xuất bệnh án | FR-1.5, 4.4, 6.3 | Pass |
+| TC-API-26 | Phân trang danh sách bệnh nhân: `limit`, `offset`, `total`; giá trị sai → 400 | FR-1.5 | Pass |
+| TC-API-27 | Mỗi yêu cầu có `X-Request-Id`; log JSON không chứa query và token | — | Pass |
+| TC-API-28 | Sao lưu rồi khôi phục vào CSDL trống: dữ liệu giống hệt; không ghi đè khi thiếu `--force` | — | Pass |
+| TC-API-29 | Bảng truy vết: 27 yêu cầu đều có test tự động, mã test và bảng đều tồn tại | Mọi FR | Pass |
 | TC-UNIT-01 | `normalizeItems` chuẩn hoá dòng thuốc, lọc buổi lạ | FR-4.1 | Pass |
 | TC-UNIT-02 | `normalizeItems` từ chối thiếu tên, thiếu buổi, số ngày ngoài 1–365 | FR-4.1 | Pass |
 | TC-UNIT-03 | `addDays` qua tháng, qua năm | — | Pass |
@@ -87,13 +93,17 @@ ok 24 - TC-API-21 tự đăng ký vai trò bác sĩ/nhân viên y tế bị ch�
 ok 25 - TC-API-23 vòng đời lượt khám và thông báo: gọi, bắt đầu, vắng mặt
 ok 26 - TC-API-24 khôi phục phiên bản: đúng nội dung, đơn thuốc, ngày tái khám; tạo phiên bản mới
 ok 27 - TC-API-25 mẫu kết quả: tạo, sửa, đếm lượt dùng, xoá; xuất bệnh án
-ok 28 - TC-API-22 docs/openapi.yaml và server.js có cùng tập endpoint
-ok 29 - TC-UNIT-01 normalizeItems nhận dòng thuốc hợp lệ và lọc buổi uống lạ
-ok 30 - TC-UNIT-02 normalizeItems từ chối thiếu tên thuốc, thiếu buổi uống, số ngày ngoài 1-365
-ok 31 - TC-UNIT-03 addDays cộng ngày theo UTC, qua tháng
-1..31
-# tests 31
-# pass 31
+ok 28 - TC-API-26 phân trang danh sách bệnh nhân: limit, offset, total; giá trị sai trả 400
+ok 29 - TC-API-27 mỗi yêu cầu có mã X-Request-Id; log JSON không chứa query và token
+ok 30 - TC-API-28 sao lưu rồi khôi phục vào CSDL trống: dữ liệu giống hệt, không ghi đè khi thiếu --force
+ok 31 - TC-API-22 docs/openapi.yaml và server.js có cùng tập endpoint
+ok 32 - TC-API-29 docs/traceability.md: mỗi yêu cầu có kiểm thử tự động, mã kiểm thử và bảng đều tồn tại
+ok 33 - TC-UNIT-01 normalizeItems nhận dòng thuốc hợp lệ và lọc buổi uống lạ
+ok 34 - TC-UNIT-02 normalizeItems từ chối thiếu tên thuốc, thiếu buổi uống, số ngày ngoài 1-365
+ok 35 - TC-UNIT-03 addDays cộng ngày theo UTC, qua tháng
+1..35
+# tests 35
+# pass 35
 # fail 0
 ```
 </details>
@@ -107,10 +117,10 @@ ok 31 - TC-UNIT-03 addDays cộng ngày theo UTC, qua tháng
 | Tệp | Dòng | Nhánh | Hàm | Dòng ở v1.0 |
 |---|---|---|---|---|
 | `alerts.js` | 100% | 100% | 90,9% | (chưa có) |
-| `database.js` | 91,3% | 70,8% | 100% | 91,0% |
-| `http.js` | 96,2% | 75,0% | 100% | (chưa có) |
-| `medications.js` | 95,8% | 73,8% | 85,0% | 95,8% |
-| `server.js` | 80,6% | 64,7% | 75,0% | 59,5% |
+| `database.js` | 91,3% | 73,9% | 100% | 91,0% |
+| `http.js` | 97,1% | 83,6% | 95,0% | (chưa có) |
+| `medications.js` | 97,7% | 85,0% | 95,0% | 95,8% |
+| `server.js` | 80,6% | 64,7% | 75,3% | 59,5% |
 
 Phần `server.js` chưa phủ: thống kê bác sĩ, thêm/sửa lịch làm việc, ICD-10, SOAP, chỉ định xét nghiệm, tương tác thuốc, ký xác nhận và các nhánh lỗi 500. Frontend chưa có test đơn vị, chỉ có kịch bản giao diện.
 
@@ -120,12 +130,12 @@ Phần `server.js` chưa phủ: thống kê bác sĩ, thêm/sửa lịch làm vi
 
 | API | n | p50 (ms) | p95 (ms) | max (ms) |
 |---|---|---|---|---|
-| GET /api/visits/queue (bác sĩ) | 200 | 2,5 | 3,9 | 30,1 |
-| GET /api/patients (bác sĩ) | 200 | 3,5 | 6,1 | 14,8 |
-| GET /api/visits/mine (bệnh nhân) | 200 | 2,1 | 3,6 | 24,3 |
-| GET /api/medications/mine (bệnh nhân) | 200 | 1,4 | 2,0 | 4,6 |
+| GET /api/visits/queue (bác sĩ) | 200 | 2,3 | 4,4 | 18,1 |
+| GET /api/patients (bác sĩ) | 200 | 3,1 | 6,2 | 9,5 |
+| GET /api/visits/mine (bệnh nhân) | 200 | 1,6 | 2,1 | 8,0 |
+| GET /api/medications/mine (bệnh nhân) | 200 | 1,3 | 1,8 | 5,6 |
 
-`GET /api/health` sau 890 yêu cầu của lần đo: p50 1,7 ms, p95 4,7 ms, 0 lỗi 5xx.
+`GET /api/health` sau 802 yêu cầu của lần đo: p50 1,5 ms, p95 3,1 ms, 0 lỗi 5xx.
 
 ### Benchmark truy vấn hàng đợi
 
@@ -133,7 +143,7 @@ Phần `server.js` chưa phủ: thống kê bác sĩ, thêm/sửa lịch làm vi
 
 | Số lượt khám giả lập | Có index | Không index | Ngày đo |
 |---|---|---|---|
-| 20.000 | 0,10 ms (`SEARCH … USING INDEX`) | 1,19 ms (`SCAN` + `TEMP B-TREE`) | 29/12 |
+| 20.000 | 0,09 ms (`SEARCH … USING INDEX`) | 1,20 ms (`SCAN` + `TEMP B-TREE`) | 29/12 |
 | 100.000 | 0,17 ms | 6,86 ms | 19/12 (v1.0) |
 
 Giới hạn: đây là số đo cục bộ, gọi tuần tự, không phải thử tải. Bản Render dùng Turso qua mạng và gói miễn phí ngủ khi không có truy cập, nên **chưa** khẳng định NFR-01 (p95 < 500 ms) cho bản triển khai. Từ v1.1, mở https://cre-hint.onrender.com/api/health để xem p50/p95 thật của bản đang chạy.

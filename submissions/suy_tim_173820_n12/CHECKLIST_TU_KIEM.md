@@ -9,7 +9,7 @@ Ngày rà: 29/12/2026. ✅ đạt · 🟡 đạt một phần · ⏳ TV2 xác nh
 | 3 | `/api/health` báo phiên bản 1.1.0, đúng commit | ⏳ | https://cre-hint.onrender.com/api/health |
 | 4 | [Link draw.io](https://viewer.diagrams.net/?tags=%7B%7D&lightbox=1&nav=1&edit=_blank#Uhttps%3A%2F%2Fraw.githubusercontent.com%2Ftruonghoanglong364%2FCRE-HINT%2Fmain%2Fdocs%2FCRE-HINT_so-do.drawio) mở được ở cửa sổ ẩn danh, đủ 25 tab | ⏳ | Tệp nằm trong repo công khai |
 | 5 | Sơ đồ khớp phiên bản chấm | ✅ | Vẽ từ mã v1.1.0: 58 API, 19 bảng |
-| 6 | README có lệnh cài, chạy, test | ✅ | `npm run demo`, `npm test`; đã thử từ bản clone mới |
+| 6 | README có lệnh cài, chạy, test | ✅ | `npm run demo` hoặc `docker compose up`, `npm test`; đã thử từ bản clone mới và trong CI |
 | 7 | Bảng truy vết: yêu cầu → màn hình/API → test → trạng thái | ✅ | 27 FR, [SRS_RTM.md](report/SRS_RTM.md) |
 | 8 | Ảnh giao diện khớp phiên bản chấm | ✅ | 18 ảnh v1.1.0, chụp cục bộ với dữ liệu mẫu |
 | 9 | Số liệu test, khảo sát có N, phương pháp, thời gian | ✅ | [TEST_REPORT.md](report/TEST_REPORT.md), [SURVEY.md](report/SURVEY.md) |

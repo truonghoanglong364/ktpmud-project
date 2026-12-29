@@ -4,7 +4,7 @@ Phân tích hai luồng ghi quan trọng nhất: **tiếp nhận + cấp số** 
 
 ## 1. Luồng tiếp nhận: `POST /api/visits/{id}/check-in`
 
-Mã: [server.js#L642](../src/backend/server.js#L642)
+Mã: [server.js#L644](../src/backend/server.js#L644)
 
 ```
 nhân viên y tế ─► check-in
@@ -22,14 +22,14 @@ nhân viên y tế ─► check-in
 | Khía cạnh | Cách xử lý | Bằng chứng |
 |---|---|---|
 | Validation | `parseVitals` ở server (không tin giao diện); CHECK `status` trong CSDL | TC-API-06 |
-| Truy cập đồng thời | **Trước 19/12:** đọc `MAX(queue_number)+1` rồi mới `UPDATE` ở hai câu riêng → hai quầy có thể cùng đọc một giá trị và cấp trùng số; tiếp nhận hai lần cùng lúc có thể ghi hai bộ sinh hiệu. **Sau:** cấp số trong cùng câu `UPDATE` (SQLite khoá ghi cho cả câu lệnh), điều kiện `status = 'registered'` biến bước 2 thành thao tác "giành quyền" nguyên tử | TC-API-07; [S#L658](../src/backend/server.js#L658) |
+| Truy cập đồng thời | **Trước 19/12:** đọc `MAX(queue_number)+1` rồi mới `UPDATE` ở hai câu riêng → hai quầy có thể cùng đọc một giá trị và cấp trùng số; tiếp nhận hai lần cùng lúc có thể ghi hai bộ sinh hiệu. **Sau:** cấp số trong cùng câu `UPDATE` (SQLite khoá ghi cho cả câu lệnh), điều kiện `status = 'registered'` biến bước 2 thành thao tác "giành quyền" nguyên tử | TC-API-07; [S#L660](../src/backend/server.js#L660) |
 | Index | `idx_visits_date_queue (visit_date, queue_number)` phục vụ cả subquery `MAX` lẫn hàng đợi theo ngày | [D#L564](../src/backend/database.js#L564); benchmark ở dưới |
 | Phân quyền | Chỉ `receptionist`; bác sĩ chỉ thấy lượt đã chuyển cho mình (`GET /api/visits/queue`) | TC-01, TC-API-20 |
 | Rủi ro còn lại | Bước 5 và 6 chưa nằm trong một giao dịch: nếu INSERT sinh hiệu lỗi, lượt khám đã sang `waiting` mà không có sinh hiệu. Chưa có `UNIQUE(visit_date, queue_number)` vì CSDL production có thể đã có số trùng từ trước | Backlog B-05 |
 
 ## 2. Luồng công bố: `POST /api/visits/{id}/publish`
 
-Mã: [server.js#L601](../src/backend/server.js#L601), [medications.js#L70](../src/backend/medications.js#L70), giao dịch [database.js#L34](../src/backend/database.js#L34)
+Mã: [server.js#L603](../src/backend/server.js#L603), [medications.js#L70](../src/backend/medications.js#L70), giao dịch [database.js#L34](../src/backend/database.js#L34)
 
 Một lần công bố ghi vào 4 bảng: `visits` (trạng thái), `visit_versions` (bản chụp), `patient_medications` (dừng phác đồ cũ, thêm phác đồ mới), `medication_doses` (chuyển liều đã đánh dấu hôm nay sang thuốc mới nếu trùng). Trước 19/12 các lệnh chạy rời: lỗi giữa chừng có thể để lại kết quả đã công bố nhưng bệnh nhân **không còn thuốc nào đang dùng** (phác đồ cũ đã dừng, phác đồ mới chưa thêm).
 
@@ -42,8 +42,8 @@ Ghi liều thuốc idempotent: `UNIQUE(medication_id, dose_date, slot)` + `INSER
 | Đo | Kết quả | Nguồn |
 |---|---|---|
 | Query plan hàng đợi | `SEARCH visits USING INDEX idx_visits_date_queue (visit_date=?)`; bỏ index thành `SCAN visits` + `USE TEMP B-TREE FOR ORDER BY` | `npm run bench` |
-| Thời gian truy vấn hàng đợi | 20.000 lượt: 0,10 ms có index / 1,19 ms không index (v1.1, 29/12); 100.000 lượt: 0,17 ms / 6,9 ms (v1.0, 19/12) | [TEST_REPORT.md §4](TEST_REPORT.md#4-benchmark-truy-vấn-hàng-đợi) |
-| HTTP cục bộ p95 | hàng đợi 3,9 ms, danh sách bệnh nhân 6,1 ms (n = 200 mỗi API, 29/12) | `scripts/bench-api.js` |
+| Thời gian truy vấn hàng đợi | 20.000 lượt: 0,09 ms có index / 1,20 ms không index (v1.1, 29/12); 100.000 lượt: 0,17 ms / 6,9 ms (v1.0, 19/12) | [TEST_REPORT.md §4](TEST_REPORT.md#4-benchmark-truy-vấn-hàng-đợi) |
+| HTTP cục bộ p95 | hàng đợi 4,4 ms, danh sách bệnh nhân 6,2 ms (n = 200 mỗi API, 29/12) | `scripts/bench-api.js` |
 | Điểm nghẽn đã biết | `GET /api/patients` gọi `medicationReport` cho **từng** bệnh nhân (N+1 truy vấn); `visitDetails` đếm người phía trước cho từng lượt | Backlog B-08 |
 
 Index thêm ngày 19/12: `idx_visits_date_queue`, `idx_visits_patient`, `idx_vitals_user`, `idx_vitals_visit`, `idx_notifications_user`, `idx_visit_versions_visit`, `idx_patient_meds_patient` ([D#L564](../src/backend/database.js#L564)). Tạo bằng `CREATE INDEX IF NOT EXISTS` nên chạy an toàn trên CSDL production đang có dữ liệu.
@@ -89,16 +89,16 @@ Tự rà mã nguồn v1.1.0 ngày 29/12/2026 theo [danh sách OWASP Top 10:2025]
 | A05 Injection | SQL tham số hoá; React tự escape, không dùng `dangerouslySetInnerHTML` | `prepare(...).run(...)` trong mã | Chưa có bộ kiểm tra dữ liệu vào chung cho mọi API |
 | A06 Insecure Design | AI chỉ gợi ý, bác sĩ duyệt từng khối; công bố trong giao dịch; lưu phiên bản | [ADR-004](adr/ADR-004-phien-ban-va-privacy-gate.md), TC-API-09, 11 | Chưa có mô hình hoá mối đe doạ |
 | A07 Authentication Failures | Sai mật khẩu 10 lần trong 15 phút thì chặn; token hết hạn sau 12 giờ | TC-API-19 | Token ở `localStorage`, không thu hồi sớm được; chưa có MFA; bộ đếm nằm trong bộ nhớ |
-| A08 Software or Data Integrity Failures | Gộp qua PR có CI; `visit_versions` không bị sửa; băm SHA-256 khi ký | [PR #21](https://github.com/truonghoanglong364/CRE-HINT/pull/21), [server.js#L1015](../src/backend/server.js#L1015) | "Ký" là xác nhận bằng mật khẩu, không phải chữ ký số có chứng thư |
-| A09 Security Logging and Alerting Failures | `/api/health` đếm lỗi 5xx; lỗi server ghi ra log Render | TC-API-18 | Chưa có nhật ký ai xem hồ sơ nào, chưa có cảnh báo tự động ([B-06](https://github.com/truonghoanglong364/CRE-HINT/issues/8)) |
+| A08 Software or Data Integrity Failures | Gộp qua PR có CI; `visit_versions` không bị sửa; băm SHA-256 khi ký | [PR #21](https://github.com/truonghoanglong364/CRE-HINT/pull/21), [server.js#L1017](../src/backend/server.js#L1017) | "Ký" là xác nhận bằng mật khẩu, không phải chữ ký số có chứng thư |
+| A09 Security Logging and Alerting Failures | Log JSON mỗi yêu cầu (thời gian, mức, mã yêu cầu, vai trò), không ghi token hay nội dung; `/api/health` đếm lỗi 5xx | TC-API-18, 27 | Log chưa lưu lâu dài để tra ai xem hồ sơ nào, chưa có cảnh báo tự động ([B-06](https://github.com/truonghoanglong364/CRE-HINT/issues/8)) |
 | A10 Mishandling of Exceptional Conditions | Mọi lỗi trả `{ code, message }`, không lộ stack; giao dịch hoàn tác khi lỗi | TC-API-11, 17 | Một số route không tự bắt lỗi, dựa vào bộ xử lý chung |
 
 ## 5. Sao lưu và khôi phục
 
 | Môi trường | Phương án | Đã thử khôi phục? |
 |---|---|---|
-| Production (Turso) | Dựa vào tính năng khôi phục theo thời điểm của Turso (tạo CSDL mới từ một thời điểm trước; thời gian lưu tuỳ gói dịch vụ). Bản demo không có dữ liệu thật nên nhóm chấp nhận mức này | **Chưa** |
-| Cục bộ | Tệp `cre_hint.db`: sao chép tệp khi server dừng; `npm run seed` dựng lại dữ liệu mẫu | Có (seed chạy lại nhiều lần) |
+| Production (Turso) | Lệnh `backup`, `restore` ở dòng dưới chạy được với `TURSO_DATABASE_URL`; ngoài ra dựa vào tính năng khôi phục theo thời điểm của Turso (tạo CSDL mới từ một thời điểm trước; thời gian lưu tuỳ gói dịch vụ). Bản demo không có dữ liệu thật nên nhóm chấp nhận mức này | **Chưa** |
+| SQLite (cục bộ, Docker) | `npm run backup` xuất toàn bộ 19 bảng ra JSON; `npm run restore -- <tệp>` nạp vào CSDL trống trong một giao dịch, kiểm khoá ngoại sau khi nạp ([backup.js](../src/backend/scripts/backup.js)) | **Có**: 29/12/2026, 213 dòng, khôi phục 90 ms, dữ liệu trùng khớp (TC-API-28) |
 | Logic | `visit_versions` cho phép khôi phục nội dung kết luận bị sửa nhầm ngay trong ứng dụng | Có (TC-05) |
 
 Rủi ro mất dữ liệu đã nhận diện: `ON DELETE CASCADE` từ `users` xoá toàn bộ lịch sử y tế; chưa có xoá mềm (xem [ERD.md](ERD.md)). Kế hoạch: diễn tập khôi phục Turso một lần và ghi lại thời gian (backlog B-09).

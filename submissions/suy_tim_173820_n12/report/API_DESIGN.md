@@ -27,7 +27,7 @@ Hợp đồng đầy đủ: [`openapi.yaml`](openapi.yaml) (OpenAPI 3.0.3, 58 th
   ```
 - **Response 200:** `{ "visit": { "id": 12, "status": "waiting", "queue_number": 1, "doctor_id": 1, "peopleAhead": 0, ... } }`
 - **Lỗi:** 400 sinh hiệu sai hoặc thiếu bác sĩ; 401; 403 không phải nhân viên y tế; 404 không có lượt; **409 lượt đã tiếp nhận** (kể cả khi hai quầy bấm cùng lúc, nhờ `UPDATE ... WHERE status = 'registered'`).
-- **Mã:** [server.js#L642](../src/backend/server.js#L642) · **Bảng:** `visits`, `vitals` · **Test:** TC-API-06, TC-API-07, TC-02.
+- **Mã:** [server.js#L644](../src/backend/server.js#L644) · **Bảng:** `visits`, `vitals` · **Test:** TC-API-06, TC-API-07, TC-02.
 
 ### 2. `GET /api/visits/mine` — bệnh nhân xem lượt khám (Privacy Gate)
 
@@ -35,7 +35,7 @@ Hợp đồng đầy đủ: [`openapi.yaml`](openapi.yaml) (OpenAPI 3.0.3, 58 th
 - **Response 200:** mảng `PatientVisit`; khi lượt khám chưa công bố lần nào các trường `exam_notes`, `result_text`, `prescription`, `follow_up_at` là `null`, `prescription_items` rỗng. Có `queue_number`, `peopleAhead`, `doctor_name`.
 - **Soạn lại sau công bố (v1.1):** bác sĩ lưu nháp mới thì bệnh nhân vẫn nhận bản công bố gần nhất từ `visit_versions`, không mất kết quả và không thấy nháp (`TC-API-16`).
 - **Lỗi:** 401, 403 (vai trò khác bệnh nhân).
-- **Mã:** [server.js#L392](../src/backend/server.js#L392), `publicVisit` [#L66](../src/backend/server.js#L66) · **Bảng:** `visits`, `prescription_items`, `users` · **Test:** TC-API-08, TC-06.
+- **Mã:** [server.js#L394](../src/backend/server.js#L394), `publicVisit` [#L66](../src/backend/server.js#L66) · **Bảng:** `visits`, `prescription_items`, `users` · **Test:** TC-API-08, TC-06.
 
 ### 3. `PUT /api/visits/{id}/ai-review/{block}` — bác sĩ duyệt một khối gợi ý AI
 
@@ -43,7 +43,7 @@ Hợp đồng đầy đủ: [`openapi.yaml`](openapi.yaml) (OpenAPI 3.0.3, 58 th
 - **Request:** `{ "decision": "rejected", "text": "Theo dõi thêm", "reason": "Huyết áp ổn định" }`; `edited` cần `text`; `rejected` cần `text` và `reason`; `edited` với nội dung giống hệt gợi ý được lưu thành `accepted`.
 - **Response 200:** `{ aiSupport: { review_status: "pending|accepted|adjusted|rejected", ... }, blockReviews: [...] }`. Văn bản gốc của AI không bị ghi đè.
 - **Lỗi:** 400 khối hoặc quyết định sai, thiếu lý do; 403; 404 chưa chạy AI.
-- **Mã:** [server.js#L539](../src/backend/server.js#L539) · **Bảng:** `ai_support`, `ai_block_reviews` · **Test:** TC-API-09, TC-04.
+- **Mã:** [server.js#L541](../src/backend/server.js#L541) · **Bảng:** `ai_support`, `ai_block_reviews` · **Test:** TC-API-09, TC-04.
 
 ### (Thêm) `PUT /api/patients/{userId}/profile` — ví dụ lỗi thiết kế đã sửa
 
@@ -54,7 +54,7 @@ Bản trước không gắn `authenticateToken`: bất kỳ ai biết `userId` (
 - **Vì sao PUT:** mỗi bệnh nhân có tối đa một bộ ngưỡng, gửi lại cùng nội dung cho cùng kết quả (`UNIQUE(patient_id)` + `ON CONFLICT DO UPDATE`). `DELETE` đưa về ngưỡng mặc định.
 - **Request:** `{ "systolicHigh": 150, "heartRateHigh": 100, "spo2Low": 93, "weightGainKg": 1, "weightWindowDays": 7, "baselineWeight": null }`; trường bỏ trống dùng mặc định.
 - **Lỗi:** 400 ngoài khoảng cho phép, 403 không phải bác sĩ, 404 không có bệnh nhân.
-- **Mã:** [server.js#L295](../src/backend/server.js#L295), [`alerts.js`](../src/backend/alerts.js) · **Bảng:** `alert_thresholds` · **Test:** TC-API-13, TC-API-14, TC-UNIT-04…06, TC-08.
+- **Mã:** [server.js#L297](../src/backend/server.js#L297), [`alerts.js`](../src/backend/alerts.js) · **Bảng:** `alert_thresholds` · **Test:** TC-API-13, TC-API-14, TC-UNIT-04…06, TC-08.
 
 ## Khớp với mô hình dữ liệu
 

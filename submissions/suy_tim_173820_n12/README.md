@@ -6,7 +6,7 @@
 |---|---|
 | Bản demo | https://cre-hint.onrender.com (Render gói miễn phí: lần mở đầu có thể mất khoảng 1 phút) |
 | Mã nguồn gốc | https://github.com/truonghoanglong364/CRE-HINT · bản chụp trong [`src/`](src/) |
-| Phiên bản dùng để chấm | **v1.1.0**, commit [`777e8e0`](https://github.com/truonghoanglong364/CRE-HINT/commit/777e8e0) (nhánh `main`, [PR #21](https://github.com/truonghoanglong364/CRE-HINT/pull/21)) |
+| Phiên bản dùng để chấm | **v1.1.0**, commit [`4bc427d`](https://github.com/truonghoanglong364/CRE-HINT/commit/4bc427d) (nhánh `main`, [PR #21](https://github.com/truonghoanglong364/CRE-HINT/pull/21)) |
 | Tất cả sơ đồ (draw.io, 25 tab, không cần đăng nhập) | [**Mở bằng draw.io**](https://viewer.diagrams.net/?tags=%7B%7D&lightbox=1&nav=1&edit=_blank#Uhttps%3A%2F%2Fraw.githubusercontent.com%2Ftruonghoanglong364%2FCRE-HINT%2Fmain%2Fdocs%2FCRE-HINT_so-do.drawio) · [ảnh từng sơ đồ](report/so-do/README.md) |
 | Tự kiểm và minh chứng | [Checklist tự kiểm](CHECKLIST_TU_KIEM.md) · [Mục lục minh chứng](MUC_LUC_MINH_CHUNG.md) |
 | Video demo | [**Video demo 5 phút 13 giây** (Google Drive)](https://drive.google.com/file/d/116mHASgzGCK9C4WLY94iUZByHhyd2gyL/view?usp=sharing) · bản đầy đủ 11 phút: [Google Drive](https://drive.google.com/file/d/12l2FLTwja_LVEJzjqDhibc7sgyDbjvDN/view?usp=sharing) |
@@ -30,7 +30,7 @@ Bảng "Đã làm / Chưa làm" đối chiếu với SRS ([`report/SRS_RTM.md`](
 
 | Trạng thái | Nội dung |
 |---|---|
-| ✅ Đã làm | Đăng ký/đăng nhập JWT, phân quyền 3 vai trò (FR-6.1, 6.2) · Mã bệnh nhân BNxxxx (FR-1.1) · Đặt lịch, tạo lượt tại quầy (FR-1.2) · Tiếp nhận, đo sinh hiệu, cấp số (FR-1.3) · Vòng đời lượt khám (FR-1.4) · Tra cứu, xuất bệnh án (FR-1.5) · Dữ liệu HIS/EMR mô phỏng, kiểm tra thiếu/trùng (FR-2.x) · AI-CDSS mô phỏng 4 khối + duyệt từng khối (FR-3.x) · Nháp, phiên bản, khôi phục, mẫu kết quả, công bố (FR-4.x) · Privacy Gate, thông báo (FR-5.1, 5.2, 5.4) · Đơn thuốc điện tử, nhật ký dùng thuốc, tỉ lệ tuân thủ · Lịch làm việc bác sĩ, ICD-10, SOAP, chỉ định xét nghiệm, tương tác thuốc, ký xác nhận · Ngưỡng cảnh báo theo bệnh nhân, biểu đồ xu hướng (FR-1.6) · Khoá tự đăng ký vai trò nội bộ, chặn dò mật khẩu · 31 test tự động, 8 kịch bản giao diện, CI · OpenAPI 58 endpoint · Triển khai Render + Turso |
+| ✅ Đã làm | Đăng ký/đăng nhập JWT, phân quyền 3 vai trò (FR-6.1, 6.2) · Mã bệnh nhân BNxxxx (FR-1.1) · Đặt lịch, tạo lượt tại quầy (FR-1.2) · Tiếp nhận, đo sinh hiệu, cấp số (FR-1.3) · Vòng đời lượt khám (FR-1.4) · Tra cứu, xuất bệnh án (FR-1.5) · Dữ liệu HIS/EMR mô phỏng, kiểm tra thiếu/trùng (FR-2.x) · AI-CDSS mô phỏng 4 khối + duyệt từng khối (FR-3.x) · Nháp, phiên bản, khôi phục, mẫu kết quả, công bố (FR-4.x) · Privacy Gate, thông báo (FR-5.1, 5.2, 5.4) · Đơn thuốc điện tử, nhật ký dùng thuốc, tỉ lệ tuân thủ · Lịch làm việc bác sĩ, ICD-10, SOAP, chỉ định xét nghiệm, tương tác thuốc, ký xác nhận · Ngưỡng cảnh báo theo bệnh nhân, biểu đồ xu hướng (FR-1.6) · Khoá tự đăng ký vai trò nội bộ, chặn dò mật khẩu · 35 test tự động, 8 kịch bản giao diện, CI · OpenAPI 58 endpoint · Triển khai Render + Turso |
 | 🚧 Đang làm | Kiểm tra dữ liệu viện (FR-2.3): kết quả còn là giá trị cố định · Biểu đồ xu hướng gộp theo tuần/tháng ([`report/SURVEY.md`](report/SURVEY.md) §5) |
 | ⬜ Chưa làm | Bệnh nhân tự gửi sinh hiệu tại nhà (FR-5.3 bị thay bằng nhân viên y tế nhập, xem [ADR-005](report/adr/ADR-005-sinh-hieu-do-nhan-vien-nhap.md)) · Quản trị tài khoản/danh mục qua giao diện (UC6, phần quản trị viên) · Thông báo đẩy ra điện thoại · Giới hạn bác sĩ theo lượt khám được giao · Phân trang · Kiểm thử tải trên bản triển khai · Quy trình khôi phục sao lưu đã diễn tập |
 | 🚫 Ngoài phạm vi | Mô hình AI thật và kiểm định lâm sàng · Kết nối HIS/LIS/FHIR thật · Thiết bị đo tại nhà · Dữ liệu bệnh nhân thật |
@@ -99,7 +99,7 @@ git clone https://github.com/truonghoanglong364/CRE-HINT.git && cd CRE-HINT   # 
 npm run demo
 ```
 
-**Kiểm thử bằng một lệnh** (31 ca, CSDL tạm, không cần mạng):
+**Kiểm thử bằng một lệnh** (35 ca, CSDL tạm, không cần mạng):
 
 ```bash
 npm test
@@ -131,7 +131,7 @@ Mật khẩu bản trực tuyến ghi trong bài nộp trên MS Teams, không gh
 | 13 | Bảo mật, hiệu năng & AI | Sửa API hồ sơ không xác thực, `/api/me`, giao dịch công bố, index + benchmark; tuyên bố giới hạn AI | TV2, TV1 | 15 test pass trên CI; benchmark có số liệu | ✅ |
 | 14 | Review chéo & code freeze | Chạy 7 ca kiểm thử trên bản demo, ảnh giao diện, review chéo nhóm khác, khảo sát | TV1, TV3 | Bảng 6.1 có kết quả thực tế; bài review chéo nộp | ✅ |
 | 15 | Nghiệm thu & bảo vệ | Video demo, slide bảo vệ, PR cuối kỳ, PHAN_BIEN.md | Cả nhóm | PR có CI xanh, nộp PDF trên Teams | ✅ |
-| Sau T15 | Bản 1.1.0 | Ngưỡng cảnh báo từ khảo sát, sửa BUG-05/06, 31 test, sơ đồ draw.io, hồ sơ theo tiêu chuẩn mới | TV2 | 31/31 test, 8/8 kịch bản giao diện | ✅ |
+| Sau T15 | Bản 1.1.0 | Ngưỡng cảnh báo từ khảo sát, sửa BUG-05/06, 35 test, sơ đồ draw.io, hồ sơ theo tiêu chuẩn mới | TV2 | 35/35 test, 8/8 kịch bản giao diện | ✅ |
 
 Cột "Phụ trách" dùng mã thành viên thay cho MSSV vì repo công khai (đề cuối kỳ mục VIII.1); bảng ánh xạ mã ↔ thành viên nằm trong bài PDF trên MS Teams.
 

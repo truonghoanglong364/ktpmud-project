@@ -46,7 +46,7 @@ gantt
 | 7 | Triển khai | T9 → nay | Mã nguồn `main` | Render web service + Turso (`render.yaml`), https://cre-hint.onrender.com, CI GitHub Actions ([ci.yml](../src/.github/workflows/ci.yml)) | TV2 | Một dịch vụ phục vụ cả API và SPA; `JWT_SECRET` sinh tự động trên Render |
 | 8 | Đánh giá | T14–15 | Bản demo, test, khảo sát | Bảng chỉ số ([EVALUATION.md](EVALUATION.md)), tổng hợp khảo sát ([SURVEY.md](SURVEY.md)), backlog sau đánh giá ([BACKLOG_ROADMAP.md](BACKLOG_ROADMAP.md)) | Cả nhóm | Công khai giới hạn: AI mô phỏng, chưa test tải trên bản triển khai, khảo sát mẫu nhỏ |
 
-Sau hạn nộp, nhóm làm thêm một vòng ngắn: khảo sát (19/12) → issue [#17](https://github.com/truonghoanglong364/CRE-HINT/issues/17) → [ADR-007](adr/ADR-007-nguong-canh-bao-theo-benh-nhan.md) → [PR #21](https://github.com/truonghoanglong364/CRE-HINT/pull/21) → 31 test và 8 kịch bản giao diện → v1.1.0.
+Sau hạn nộp, nhóm làm thêm một vòng ngắn: khảo sát (19/12) → issue [#17](https://github.com/truonghoanglong364/CRE-HINT/issues/17) → [ADR-007](adr/ADR-007-nguong-canh-bao-theo-benh-nhan.md) → [PR #21](https://github.com/truonghoanglong364/CRE-HINT/pull/21) → 35 test và 8 kịch bản giao diện → v1.1.0.
 
 ## Khoảng trống quy trình (tự nhận)
 

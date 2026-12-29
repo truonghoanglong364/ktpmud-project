@@ -13,9 +13,9 @@ Backlog được theo dõi bằng GitHub Issues trong milestone [Sau Tuần 15](
 | B-05 | Trung bình | Gộp tiếp nhận vào một giao dịch và thêm UNIQUE số thứ tự | Toàn vẹn dữ liệu | [#7](https://github.com/truonghoanglong364/CRE-HINT/issues/7) | ⬜ Chưa làm |
 | B-06 | Trung bình | Rate limit đăng nhập, giới hạn CORS, nhật ký truy cập hồ sơ | Bảo mật | [#8](https://github.com/truonghoanglong364/CRE-HINT/issues/8) | 🟡 Đã chặn dò mật khẩu; còn CORS và nhật ký |
 | B-07 | Thấp | Ô hẹn tái khám trống sau khi khôi phục phiên bản | Lỗi | [#9](https://github.com/truonghoanglong364/CRE-HINT/issues/9) | ✅ Không tái hiện được, có TC-API-24 |
-| B-08 | Trung bình | Bỏ truy vấn N+1 ở danh sách bệnh nhân và thêm phân trang | Hiệu năng | [#10](https://github.com/truonghoanglong364/CRE-HINT/issues/10) | ⬜ Chưa làm |
+| B-08 | Trung bình | Bỏ truy vấn N+1 ở danh sách bệnh nhân và thêm phân trang | Hiệu năng | [#10](https://github.com/truonghoanglong364/CRE-HINT/issues/10) | 🟡 API đã phân trang; còn N+1 |
 | B-09 | Trung bình | Diễn tập khôi phục CSDL Turso | Vận hành | [#11](https://github.com/truonghoanglong364/CRE-HINT/issues/11) | ⬜ Chưa làm |
-| B-10 | Trung bình | Test tự động cho route chưa phủ và test giao diện | Kiểm thử | [#12](https://github.com/truonghoanglong364/CRE-HINT/issues/12) | 🟡 31 test, `server.js` 80,6%; còn các route phụ |
+| B-10 | Trung bình | Test tự động cho route chưa phủ và test giao diện | Kiểm thử | [#12](https://github.com/truonghoanglong364/CRE-HINT/issues/12) | 🟡 35 test, `server.js` 80,6%; còn các route phụ |
 | B-11 | Trung bình | Tính ngày dùng thuốc theo giờ Việt Nam | Lỗi | [#13](https://github.com/truonghoanglong364/CRE-HINT/issues/13) | ⬜ Chưa làm |
 | B-12 | Thấp | Tách server.js theo router và thống nhất tên trường JSON | Nợ kỹ thuật | [#14](https://github.com/truonghoanglong364/CRE-HINT/issues/14) | ⬜ Chưa làm |
 | B-13 | Thấp | Bỏ bảng users_legacy bằng migration | Nợ kỹ thuật | [#15](https://github.com/truonghoanglong364/CRE-HINT/issues/15) | ⬜ Chưa làm |
